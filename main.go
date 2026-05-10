@@ -6,7 +6,7 @@ import (
 )
 
 func main() {
-	repo := repositories.NewConfigConsulRepository()
+	repo := repositories.NewConfigInMemRepository()
 	service := services.NewConfigService(repo)
 	service.Hello()
 }
