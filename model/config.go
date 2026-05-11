@@ -20,4 +20,10 @@ type ConfigRepository interface {
 	UpdateConfig(config Config) error
 	DeleteConfig(name, version string) error
 	GetConfigByID(id string) (Config, error)
+
+	CreateGroup(group ConfigGroup) error
+	GetGroup(name, version string) (ConfigGroup, error)
+	GetGroupByID(id string) (ConfigGroup, error)
+	UpdateGroup(group ConfigGroup) error
+	DeleteGroup(name, version string) error
 }

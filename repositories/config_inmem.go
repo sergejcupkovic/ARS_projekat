@@ -98,3 +98,81 @@ func (r *ConfigInMemRepository) DeleteConfig(name, version string) error {
 	delete(r.configs, key)
 	return nil
 }
+
+// groups
+func copyConfigs(src []model.Config) []model.Config {
+	if src == nil {
+		return nil
+	}
+	dst := make([]model.Config, len(src))
+	for i, c := range src {
+		c.Parameters = copyParams(c.Parameters)
+		dst[i] = c
+	}
+	return dst
+}
+
+func (r *ConfigInMemRepository) CreateGroup(group model.ConfigGroup) error {
+	key := r.buildKey(group.GroupName, group.Version)
+
+	if _, exists := r.groups[key]; exists {
+		return fmt.Errorf("group %s version %s already exists", group.GroupName, group.Version)
+	}
+
+	if group.ID == "" {
+		group.ID = uuid.New().String()
+	}
+
+	group.Configs = copyConfigs(group.Configs)
+
+	r.groups[key] = group
+	return nil
+}
+
+func (r *ConfigInMemRepository) GetGroup(name, version string) (model.ConfigGroup, error) {
+	key := r.buildKey(name, version)
+
+	group, exists := r.groups[key]
+	if !exists {
+		return model.ConfigGroup{}, fmt.Errorf("group %s version %s not found", name, version)
+	}
+
+	group.Configs = copyConfigs(group.Configs)
+	return group, nil
+}
+
+func (r *ConfigInMemRepository) GetGroupByID(id string) (model.ConfigGroup, error) {
+	for _, group := range r.groups {
+		if group.ID == id {
+			group.Configs = copyConfigs(group.Configs)
+			return group, nil
+		}
+	}
+	return model.ConfigGroup{}, fmt.Errorf("group with ID %s not found", id)
+}
+
+func (r *ConfigInMemRepository) UpdateGroup(group model.ConfigGroup) error {
+	key := r.buildKey(group.GroupName, group.Version)
+
+	existing, exists := r.groups[key]
+	if !exists {
+		return fmt.Errorf("group %s version %s not found", group.GroupName, group.Version)
+	}
+
+	group.ID = existing.ID
+	group.Configs = copyConfigs(group.Configs)
+
+	r.groups[key] = group
+	return nil
+}
+
+func (r *ConfigInMemRepository) DeleteGroup(name, version string) error {
+	key := r.buildKey(name, version)
+
+	if _, exists := r.groups[key]; !exists {
+		return fmt.Errorf("group %s version %s not found", name, version)
+	}
+
+	delete(r.groups, key)
+	return nil
+}
