@@ -39,4 +39,22 @@ func (s ConfigService) DeleteGroup(name, version string) error {
 	return s.repo.DeleteGroup(name, version)
 }
 
-// todo: implementiraj metode za dodavanje, brisanje, dobavljanje itd.
+func (s ConfigService) CreateConfig(config model.Config) error {
+	return s.repo.CreateConfig(config)
+}
+
+func (s ConfigService) GetConfig(name, version string) (model.Config, error) {
+	return s.repo.GetConfig(name, version)
+}
+
+func (s ConfigService) GetConfigByID(id string) (model.Config, error) {
+	return s.repo.GetConfigByID(id)
+}
+
+func (s ConfigService) UpdateConfig(config model.Config) error {
+	return s.repo.UpdateConfig(config)
+}
+
+func (s ConfigService) DeleteConfig(name, version string) error {
+	return s.repo.DeleteConfig(name, version)
+}

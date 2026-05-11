@@ -3,14 +3,29 @@ package main
 import (
 	//"fmt"
 	//"projekat/model"
+	"net/http"
+	"projekat/handlers"
 	"projekat/repositories"
 	"projekat/services"
+
+	"github.com/gorilla/mux"
 )
 
 func main() {
 	repo := repositories.NewConfigInMemRepository()
 	service := services.NewConfigService(repo)
-	service.Hello()
+
+	httpHandler := handlers.NewConfigHandler(service)
+
+	router := mux.NewRouter()
+
+	router.HandleFunc("/configs/id/{id}", httpHandler.GetConfigByID).Methods("GET")
+	router.HandleFunc("/configs/{name}/{version}", httpHandler.GetConfig).Methods("GET")
+	router.HandleFunc("/configs", httpHandler.CreateConfig).Methods("POST")
+	router.HandleFunc("/configs/{name}/{version}", httpHandler.DeleteConfig).Methods("DELETE")
+	router.HandleFunc("/configs", httpHandler.UpdateConfig).Methods("PUT")
+
+	http.ListenAndServe("0.0.0.0:8000", router)
 
 	//test
 	/*
@@ -36,4 +51,5 @@ func main() {
 		g, err = repo.GetGroup("mygroup", "v1")
 		fmt.Println(g, err)
 	*/
+
 }
