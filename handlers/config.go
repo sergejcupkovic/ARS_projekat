@@ -13,10 +13,18 @@ type ConfigHandler struct {
 	service services.ConfigService
 }
 
+type GroupHandler struct {
+	service services.ConfigService
+}
+
 func NewConfigHandler(service services.ConfigService) *ConfigHandler {
 	return &ConfigHandler{
 		service: service,
 	}
+}
+
+func NewGroupHandler(service services.ConfigService) *GroupHandler {
+	return &GroupHandler{service: service}
 }
 
 // GET U postmanu localhost:8000/configs/{name}/{version}
@@ -96,6 +104,85 @@ func (c *ConfigHandler) DeleteConfig(w http.ResponseWriter, r *http.Request) {
 
 	err := c.service.DeleteConfig(name, version)
 	if err != nil {
+		http.Error(w, err.Error(), http.StatusNotFound)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// GET localhost:8000/groups/{name}/{version}
+func (h *GroupHandler) GetGroup(w http.ResponseWriter, r *http.Request) {
+	name := mux.Vars(r)["name"]
+	version := mux.Vars(r)["version"]
+
+	group, err := h.service.GetGroup(name, version)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusNotFound)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(group)
+}
+
+// GET localhost:8000/groups/id/{id}
+func (h *GroupHandler) GetGroupByID(w http.ResponseWriter, r *http.Request) {
+	id := mux.Vars(r)["id"]
+
+	group, err := h.service.GetGroupByID(id)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusNotFound)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(group)
+}
+
+// POST localhost:8000/groups
+func (h *GroupHandler) CreateGroup(w http.ResponseWriter, r *http.Request) {
+	var group model.ConfigGroup
+
+	if err := json.NewDecoder(r.Body).Decode(&group); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	if err := h.service.CreateGroup(group); err != nil {
+		http.Error(w, err.Error(), http.StatusConflict)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
+	json.NewEncoder(w).Encode(group)
+}
+
+// PUT localhost:8000/groups
+func (h *GroupHandler) UpdateGroup(w http.ResponseWriter, r *http.Request) {
+	var group model.ConfigGroup
+
+	if err := json.NewDecoder(r.Body).Decode(&group); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	if err := h.service.UpdateGroup(group); err != nil {
+		http.Error(w, err.Error(), http.StatusNotFound)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(group)
+}
+
+// DELETE localhost:8000/groups/{name}/{version}
+func (h *GroupHandler) DeleteGroup(w http.ResponseWriter, r *http.Request) {
+	name := mux.Vars(r)["name"]
+	version := mux.Vars(r)["version"]
+
+	if err := h.service.DeleteGroup(name, version); err != nil {
 		http.Error(w, err.Error(), http.StatusNotFound)
 		return
 	}

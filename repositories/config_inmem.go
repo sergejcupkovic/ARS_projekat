@@ -23,6 +23,7 @@ func NewConfigInMemRepository() model.ConfigRepository {
 	}
 }
 
+// configs
 func copyParams(src map[string]string) map[string]string {
 	if src == nil {
 		return nil
