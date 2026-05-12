@@ -27,6 +27,7 @@ func main() {
 	router := mux.NewRouter()
 
 	router.HandleFunc("/configs/id/{id}", httpHandler.GetConfigByID).Methods("GET")
+	router.HandleFunc("/configs/{name}/versions", httpHandler.GetConfigVersions).Methods("GET")
 	router.HandleFunc("/configs/{name}/{version}", httpHandler.GetConfig).Methods("GET")
 	router.HandleFunc("/configs", httpHandler.CreateConfig).Methods("POST")
 	router.HandleFunc("/configs/{name}/{version}", httpHandler.DeleteConfig).Methods("DELETE")

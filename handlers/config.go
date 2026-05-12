@@ -97,6 +97,16 @@ func (c *ConfigHandler) UpdateConfig(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(config)
 }
 
+// GET localhost:8000/configs/{name}/versions
+func (c *ConfigHandler) GetConfigVersions(w http.ResponseWriter, r *http.Request) {
+	name := mux.Vars(r)["name"]
+
+	versions := c.service.GetConfigVersions(name)
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string][]string{"versions": versions})
+}
+
 // DELETE U postmanu localhost:8000/configs/{name}/{version}
 func (c *ConfigHandler) DeleteConfig(w http.ResponseWriter, r *http.Request) {
 	name := mux.Vars(r)["name"]
