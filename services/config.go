@@ -55,6 +55,10 @@ func (s ConfigService) UpdateConfig(config model.Config) error {
 	return s.repo.UpdateConfig(config)
 }
 
+func (s ConfigService) GetConfigVersions(name string) []string {
+	return s.repo.GetConfigVersions(name)
+}
+
 func (s ConfigService) DeleteConfig(name, version string) error {
 	return s.repo.DeleteConfig(name, version)
 }
