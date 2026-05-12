@@ -1,11 +1,29 @@
 package model
 
 type Config struct {
-	// todo: dodati atribute
+	ID         string            `json:"id"`
+	Name       string            `json:"name"`
+	Version    string            `json:"version"`
+	Parameters map[string]string `json:"parameters"`
 }
 
-// todo: dodati metode
+type ConfigGroup struct {
+	ID        string   `json:"id"`
+	GroupName string   `json:"group_name"`
+	Version   string   `json:"version"`
+	Configs   []Config `json:"configs"`
+}
 
 type ConfigRepository interface {
-	// todo: dodati metode
+	CreateConfig(config Config) error
+	GetConfig(name, version string) (Config, error)
+	UpdateConfig(config Config) error
+	DeleteConfig(name, version string) error
+	GetConfigByID(id string) (Config, error)
+
+	CreateGroup(group ConfigGroup) error
+	GetGroup(name, version string) (ConfigGroup, error)
+	GetGroupByID(id string) (ConfigGroup, error)
+	UpdateGroup(group ConfigGroup) error
+	DeleteGroup(name, version string) error
 }

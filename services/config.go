@@ -19,4 +19,42 @@ func (s ConfigService) Hello() {
 	fmt.Println("hello from config service")
 }
 
-// todo: implementiraj metode za dodavanje, brisanje, dobavljanje itd.
+func (s ConfigService) CreateGroup(group model.ConfigGroup) error {
+	return s.repo.CreateGroup(group)
+}
+
+func (s ConfigService) GetGroup(name, version string) (model.ConfigGroup, error) {
+	return s.repo.GetGroup(name, version)
+}
+
+func (s ConfigService) GetGroupByID(id string) (model.ConfigGroup, error) {
+	return s.repo.GetGroupByID(id)
+}
+
+func (s ConfigService) UpdateGroup(group model.ConfigGroup) error {
+	return s.repo.UpdateGroup(group)
+}
+
+func (s ConfigService) DeleteGroup(name, version string) error {
+	return s.repo.DeleteGroup(name, version)
+}
+
+func (s ConfigService) CreateConfig(config model.Config) error {
+	return s.repo.CreateConfig(config)
+}
+
+func (s ConfigService) GetConfig(name, version string) (model.Config, error) {
+	return s.repo.GetConfig(name, version)
+}
+
+func (s ConfigService) GetConfigByID(id string) (model.Config, error) {
+	return s.repo.GetConfigByID(id)
+}
+
+func (s ConfigService) UpdateConfig(config model.Config) error {
+	return s.repo.UpdateConfig(config)
+}
+
+func (s ConfigService) DeleteConfig(name, version string) error {
+	return s.repo.DeleteConfig(name, version)
+}
