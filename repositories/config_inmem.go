@@ -3,6 +3,8 @@ package repositories
 import (
 	"fmt"
 	"projekat/model"
+	"strconv"
+	"strings"
 
 	"github.com/google/uuid"
 )
@@ -21,6 +23,22 @@ func NewConfigInMemRepository() model.ConfigRepository {
 		configs: make(map[string]model.Config),
 		groups:  make(map[string]model.ConfigGroup),
 	}
+}
+
+// basically nadje sve verzije koje imaju isti prefix i nadje najveci broj, pa vrati taj broj + 1
+func (r *ConfigInMemRepository) getNextVersionNumber(name, prefix string) int {
+	maxNum := 0
+	for _, config := range r.configs {
+		if config.Name == name && strings.HasPrefix(config.Version, prefix) {
+			suffix := strings.TrimPrefix(config.Version, prefix)
+			if num, err := strconv.Atoi(suffix); err == nil {
+				if num > maxNum {
+					maxNum = num
+				}
+			}
+		}
+	}
+	return maxNum + 1
 }
 
 // configs
@@ -74,19 +92,49 @@ func (r *ConfigInMemRepository) GetConfigByID(id string) (model.Config, error) {
 	return model.Config{}, fmt.Errorf("config with ID %s not found", id)
 }
 
+// basically napravi novu verziju sa istim imenom i novim brojem verzije, a stara verzija ostaje, ako verzija vec ima 2 tacke, onda samo dodaj .1 na kraj
+// ako nema 2 tacke, onda dodaj .1, a ako vec ima .1, onda samo nadje zadnju broj i doda +1
+// ako je originalna verzija v0.1 onda napravi v0.1.1, ako updateujes tu onda ce napraviti v0.1.2 i tako dalje
 func (r *ConfigInMemRepository) UpdateConfig(config model.Config) error {
 	key := r.buildKey(config.Name, config.Version)
 
-	existing, exists := r.configs[key]
+	_, exists := r.configs[key]
 	if !exists {
 		return fmt.Errorf("config %s version %s not found", config.Name, config.Version)
 	}
 
-	config.ID = existing.ID
+	dotCount := strings.Count(config.Version, ".")
+	if dotCount >= 2 {
+		config.Version = config.Version + ".1"
+	} else {
+		prefix := config.Version + "."
+		if dotCount > 1 {
+			lastDot := strings.LastIndex(config.Version, ".")
+			prefix = config.Version[:lastDot] + "."
+		}
+
+		nextVersionNum := r.getNextVersionNumber(config.Name, prefix)
+		config.Version = fmt.Sprintf("%s%d", prefix, nextVersionNum)
+	}
+
+	config.ID = uuid.New().String()
 	config.Parameters = copyParams(config.Parameters)
 
-	r.configs[key] = config
+	newKey := r.buildKey(config.Name, config.Version)
+	r.configs[newKey] = config
+
 	return nil
+}
+
+// vraca listu svih verzija za dati config name
+func (r *ConfigInMemRepository) GetConfigVersions(name string) []string {
+	versions := make([]string, 0)
+	for _, config := range r.configs {
+		if config.Name == name {
+			versions = append(versions, config.Version)
+		}
+	}
+	return versions
 }
 
 func (r *ConfigInMemRepository) DeleteConfig(name, version string) error {
