@@ -13,6 +13,8 @@ import (
 	"syscall"
 	"time"
 
+	"golang.org/x/time/rate"
+
 	"github.com/gorilla/mux"
 )
 
@@ -25,6 +27,9 @@ func main() {
 	groupHandler := handlers.NewGroupHandler(service)
 
 	router := mux.NewRouter()
+
+	limiter := rate.NewLimiter(rate.Every(6*time.Second), 1)
+	router.Use(handlers.RateLimit(limiter))
 
 	router.HandleFunc("/configs/id/{id}", httpHandler.GetConfigByID).Methods("GET")
 	router.HandleFunc("/configs/{name}/versions", httpHandler.GetConfigVersions).Methods("GET")
@@ -63,4 +68,5 @@ func main() {
 		log.Fatalf("Server forced to shutdown: %v", err)
 	}
 	log.Println("Graceful shutdown succeeded")
+
 }
