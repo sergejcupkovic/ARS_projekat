@@ -6,6 +6,7 @@ import (
 	"projekat/model"
 	"projekat/services"
 
+	"github.com/google/uuid"
 	"github.com/gorilla/mux"
 )
 
@@ -66,6 +67,8 @@ func (c *ConfigHandler) CreateConfig(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	config.ID = uuid.New().String() //bugfix 19.05
+
 	err = c.service.CreateConfig(config)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusConflict)
@@ -80,21 +83,19 @@ func (c *ConfigHandler) CreateConfig(w http.ResponseWriter, r *http.Request) {
 // PUT U postmanu localhost:8000/configs
 func (c *ConfigHandler) UpdateConfig(w http.ResponseWriter, r *http.Request) {
 	var config model.Config
-
-	err := json.NewDecoder(r.Body).Decode(&config)
-	if err != nil {
+	if err := json.NewDecoder(r.Body).Decode(&config); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	err = c.service.UpdateConfig(config)
+	updated, err := c.service.UpdateConfig(config)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusNotFound)
 		return
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(config)
+	json.NewEncoder(w).Encode(updated)
 }
 
 // GET localhost:8000/configs/{name}/versions
@@ -159,6 +160,8 @@ func (h *GroupHandler) CreateGroup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	group.ID = uuid.New().String() //bugfix 19.05
+
 	if err := h.service.CreateGroup(group); err != nil {
 		http.Error(w, err.Error(), http.StatusConflict)
 		return
@@ -178,13 +181,22 @@ func (h *GroupHandler) UpdateGroup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.service.UpdateGroup(group); err != nil {
+	updated, err := h.service.UpdateGroup(group)
+	if err != nil {
 		http.Error(w, err.Error(), http.StatusNotFound)
 		return
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(group)
+	json.NewEncoder(w).Encode(updated)
+}
+
+// GET localhost:8000/groups/{name}/versions
+func (h *GroupHandler) GetGroupVersions(w http.ResponseWriter, r *http.Request) {
+	name := mux.Vars(r)["name"]
+	versions := h.service.GetGroupVersions(name)
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string][]string{"versions": versions})
 }
 
 // DELETE localhost:8000/groups/{name}/{version}

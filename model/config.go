@@ -17,7 +17,7 @@ type ConfigGroup struct {
 type ConfigRepository interface {
 	CreateConfig(config Config) error
 	GetConfig(name, version string) (Config, error)
-	UpdateConfig(config Config) error
+	UpdateConfig(config Config) (Config, error)
 	DeleteConfig(name, version string) error
 	GetConfigByID(id string) (Config, error)
 	GetConfigVersions(name string) []string
@@ -25,6 +25,7 @@ type ConfigRepository interface {
 	CreateGroup(group ConfigGroup) error
 	GetGroup(name, version string) (ConfigGroup, error)
 	GetGroupByID(id string) (ConfigGroup, error)
-	UpdateGroup(group ConfigGroup) error
+	UpdateGroup(group ConfigGroup) (ConfigGroup, error)
 	DeleteGroup(name, version string) error
+	GetGroupVersions(name string) []string
 }

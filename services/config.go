@@ -31,12 +31,16 @@ func (s ConfigService) GetGroupByID(id string) (model.ConfigGroup, error) {
 	return s.repo.GetGroupByID(id)
 }
 
-func (s ConfigService) UpdateGroup(group model.ConfigGroup) error {
+func (s ConfigService) UpdateGroup(group model.ConfigGroup) (model.ConfigGroup, error) {
 	return s.repo.UpdateGroup(group)
 }
 
 func (s ConfigService) DeleteGroup(name, version string) error {
 	return s.repo.DeleteGroup(name, version)
+}
+
+func (s ConfigService) GetGroupVersions(name string) []string {
+	return s.repo.GetGroupVersions(name)
 }
 
 func (s ConfigService) CreateConfig(config model.Config) error {
@@ -51,7 +55,7 @@ func (s ConfigService) GetConfigByID(id string) (model.Config, error) {
 	return s.repo.GetConfigByID(id)
 }
 
-func (s ConfigService) UpdateConfig(config model.Config) error {
+func (s ConfigService) UpdateConfig(config model.Config) (model.Config, error) {
 	return s.repo.UpdateConfig(config)
 }
 

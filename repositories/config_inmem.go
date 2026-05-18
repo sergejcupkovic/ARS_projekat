@@ -26,11 +26,26 @@ func NewConfigInMemRepository() model.ConfigRepository {
 }
 
 // basically nadje sve verzije koje imaju isti prefix i nadje najveci broj, pa vrati taj broj + 1
-func (r *ConfigInMemRepository) getNextVersionNumber(name, prefix string) int {
+func (r *ConfigInMemRepository) getNextConfigVersionNumber(name, prefix string) int {
 	maxNum := 0
 	for _, config := range r.configs {
 		if config.Name == name && strings.HasPrefix(config.Version, prefix) {
 			suffix := strings.TrimPrefix(config.Version, prefix)
+			if num, err := strconv.Atoi(suffix); err == nil {
+				if num > maxNum {
+					maxNum = num
+				}
+			}
+		}
+	}
+	return maxNum + 1
+}
+
+func (r *ConfigInMemRepository) getNextGroupVersionNumber(name, prefix string) int {
+	maxNum := 0
+	for _, group := range r.groups {
+		if group.GroupName == name && strings.HasPrefix(group.Version, prefix) {
+			suffix := strings.TrimPrefix(group.Version, prefix)
 			if num, err := strconv.Atoi(suffix); err == nil {
 				if num > maxNum {
 					maxNum = num
@@ -58,10 +73,6 @@ func (r *ConfigInMemRepository) CreateConfig(config model.Config) error {
 
 	if _, exists := r.configs[key]; exists {
 		return fmt.Errorf("config %s version %s already exists", config.Name, config.Version)
-	}
-
-	if config.ID == "" {
-		config.ID = uuid.New().String()
 	}
 
 	config.Parameters = copyParams(config.Parameters)
@@ -92,15 +103,12 @@ func (r *ConfigInMemRepository) GetConfigByID(id string) (model.Config, error) {
 	return model.Config{}, fmt.Errorf("config with ID %s not found", id)
 }
 
-// basically napravi novu verziju sa istim imenom i novim brojem verzije, a stara verzija ostaje, ako verzija vec ima 2 tacke, onda samo dodaj .1 na kraj
-// ako nema 2 tacke, onda dodaj .1, a ako vec ima .1, onda samo nadje zadnju broj i doda +1
-// ako je originalna verzija v0.1 onda napravi v0.1.1, ako updateujes tu onda ce napraviti v0.1.2 i tako dalje
-func (r *ConfigInMemRepository) UpdateConfig(config model.Config) error {
+func (r *ConfigInMemRepository) UpdateConfig(config model.Config) (model.Config, error) {
 	key := r.buildKey(config.Name, config.Version)
 
 	_, exists := r.configs[key]
 	if !exists {
-		return fmt.Errorf("config %s version %s not found", config.Name, config.Version)
+		return model.Config{}, fmt.Errorf("config %s version %s not found", config.Name, config.Version)
 	}
 
 	dotCount := strings.Count(config.Version, ".")
@@ -112,8 +120,7 @@ func (r *ConfigInMemRepository) UpdateConfig(config model.Config) error {
 			lastDot := strings.LastIndex(config.Version, ".")
 			prefix = config.Version[:lastDot] + "."
 		}
-
-		nextVersionNum := r.getNextVersionNumber(config.Name, prefix)
+		nextVersionNum := r.getNextConfigVersionNumber(config.Name, prefix)
 		config.Version = fmt.Sprintf("%s%d", prefix, nextVersionNum)
 	}
 
@@ -123,10 +130,9 @@ func (r *ConfigInMemRepository) UpdateConfig(config model.Config) error {
 	newKey := r.buildKey(config.Name, config.Version)
 	r.configs[newKey] = config
 
-	return nil
+	return config, nil
 }
 
-// vraca listu svih verzija za dati config name
 func (r *ConfigInMemRepository) GetConfigVersions(name string) []string {
 	versions := make([]string, 0)
 	for _, config := range r.configs {
@@ -168,10 +174,6 @@ func (r *ConfigInMemRepository) CreateGroup(group model.ConfigGroup) error {
 		return fmt.Errorf("group %s version %s already exists", group.GroupName, group.Version)
 	}
 
-	if group.ID == "" {
-		group.ID = uuid.New().String()
-	}
-
 	group.Configs = copyConfigs(group.Configs)
 
 	r.groups[key] = group
@@ -200,19 +202,33 @@ func (r *ConfigInMemRepository) GetGroupByID(id string) (model.ConfigGroup, erro
 	return model.ConfigGroup{}, fmt.Errorf("group with ID %s not found", id)
 }
 
-func (r *ConfigInMemRepository) UpdateGroup(group model.ConfigGroup) error {
+func (r *ConfigInMemRepository) UpdateGroup(group model.ConfigGroup) (model.ConfigGroup, error) {
 	key := r.buildKey(group.GroupName, group.Version)
 
-	existing, exists := r.groups[key]
+	_, exists := r.groups[key]
 	if !exists {
-		return fmt.Errorf("group %s version %s not found", group.GroupName, group.Version)
+		return model.ConfigGroup{}, fmt.Errorf("group %s version %s not found", group.GroupName, group.Version)
 	}
 
-	group.ID = existing.ID
+	dotCount := strings.Count(group.Version, ".")
+	if dotCount >= 2 {
+		group.Version = group.Version + ".1"
+	} else {
+		prefix := group.Version + "."
+		if dotCount > 1 {
+			lastDot := strings.LastIndex(group.Version, ".")
+			prefix = group.Version[:lastDot] + "."
+		}
+		nextVersionNum := r.getNextGroupVersionNumber(group.GroupName, prefix)
+		group.Version = fmt.Sprintf("%s%d", prefix, nextVersionNum)
+	}
+
+	group.ID = uuid.New().String()
 	group.Configs = copyConfigs(group.Configs)
 
-	r.groups[key] = group
-	return nil
+	newKey := r.buildKey(group.GroupName, group.Version)
+	r.groups[newKey] = group
+	return group, nil
 }
 
 func (r *ConfigInMemRepository) DeleteGroup(name, version string) error {
@@ -224,4 +240,14 @@ func (r *ConfigInMemRepository) DeleteGroup(name, version string) error {
 
 	delete(r.groups, key)
 	return nil
+}
+
+func (r *ConfigInMemRepository) GetGroupVersions(name string) []string {
+	versions := make([]string, 0)
+	for _, group := range r.groups {
+		if group.GroupName == name {
+			versions = append(versions, group.Version)
+		}
+	}
+	return versions
 }
