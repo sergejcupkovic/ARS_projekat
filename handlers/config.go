@@ -122,6 +122,37 @@ func (c *ConfigHandler) DeleteConfig(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// GET localhost:8000/groups/{name}/{version}/configs
+func (c *ConfigHandler) GetConfigsByLabels(w http.ResponseWriter, r *http.Request) {
+	name := mux.Vars(r)["name"]
+	version := mux.Vars(r)["version"]
+	labels := r.URL.Query().Get("labels")
+
+	config, err := c.service.GetConfigsByLabels(name, version, labels)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusNotFound)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(config)
+}
+
+// DELETE localhost:8000/groups/{name}/{version}/configs
+func (c *ConfigHandler) DeleteConfigsByLabels(w http.ResponseWriter, r *http.Request) {
+	name := mux.Vars(r)["name"]
+	version := mux.Vars(r)["version"]
+	labels := r.URL.Query().Get("labels")
+
+	err := c.service.DeleteConfigsByLabels(name, version, labels)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusNotFound)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}
+
 // GET localhost:8000/groups/{name}/{version}
 func (h *GroupHandler) GetGroup(w http.ResponseWriter, r *http.Request) {
 	name := mux.Vars(r)["name"]
@@ -161,6 +192,9 @@ func (h *GroupHandler) CreateGroup(w http.ResponseWriter, r *http.Request) {
 	}
 
 	group.ID = uuid.New().String() //bugfix 19.05
+	for i := range group.Configs {
+		group.Configs[i].ID = uuid.New().String()
+	}
 
 	if err := h.service.CreateGroup(group); err != nil {
 		http.Error(w, err.Error(), http.StatusConflict)
@@ -179,6 +213,10 @@ func (h *GroupHandler) UpdateGroup(w http.ResponseWriter, r *http.Request) {
 	if err := json.NewDecoder(r.Body).Decode(&group); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
+	}
+
+	for i := range group.Configs {
+		group.Configs[i].ID = uuid.New().String()
 	}
 
 	updated, err := h.service.UpdateGroup(group)

@@ -7,41 +7,42 @@ import (
 	"os"
 	"os/signal"
 	"projekat/handlers"
-	"projekat/model"
 	"projekat/repositories"
 	"projekat/services"
 	"syscall"
 	"time"
 
-	"github.com/google/uuid"
 	"github.com/gorilla/mux"
 	"golang.org/x/time/rate"
 )
 
 func main() {
 	repo := repositories.NewConfigInMemRepository()
-	repo.CreateConfig(model.Config{
-		ID:      uuid.New().String(),
-		Name:    "config",
-		Version: "v0.1",
-		Parameters: map[string]string{
-			"key1": "value1",
-			"key2": "value2",
-		},
-	})
-	repo.CreateGroup(model.ConfigGroup{
-		ID:        uuid.New().String(),
-		GroupName: "group",
-		Version:   "v0.1",
-		Configs: []model.Config{
-			{
-				ID:         "test_id",
-				Name:       "groupconfig",
-				Version:    "v0.0",
-				Parameters: map[string]string{"key0": "value0", "key01": "value01"},
+
+	/*
+		repo.CreateConfig(model.Config{
+			ID:      uuid.New().String(),
+			Name:    "config",
+			Version: "v0.1",
+			Parameters: map[string]string{
+				"key1": "value1",
+				"key2": "value2",
 			},
-		},
-	})
+		})
+		repo.CreateGroup(model.ConfigGroup{
+			ID:        uuid.New().String(),
+			GroupName: "group",
+			Version:   "v0.1",
+			Configs: []model.Config{
+				{
+					ID:         "test_id",
+					Name:       "groupconfig",
+					Version:    "v0.0",
+					Parameters: map[string]string{"key0": "value0", "key01": "value01"},
+				},
+			},
+		})
+	*/
 
 	service := services.NewConfigService(repo)
 
@@ -59,6 +60,8 @@ func main() {
 	router.HandleFunc("/configs", httpHandler.CreateConfig).Methods("POST")
 	router.HandleFunc("/configs/{name}/{version}", httpHandler.DeleteConfig).Methods("DELETE")
 	router.HandleFunc("/configs", httpHandler.UpdateConfig).Methods("PUT")
+	router.HandleFunc("/groups/{name}/{version}/configs", httpHandler.GetConfigsByLabels).Methods("GET")
+	router.HandleFunc("/groups/{name}/{version}/configs", httpHandler.DeleteConfigsByLabels).Methods("DELETE")
 
 	router.HandleFunc("/groups/id/{id}", groupHandler.GetGroupByID).Methods("GET")
 	router.HandleFunc("/groups/{name}/versions", groupHandler.GetGroupVersions).Methods("GET")
@@ -71,6 +74,10 @@ func main() {
 	router.HandleFunc("/slow", func(w http.ResponseWriter, r *http.Request) {
 		time.Sleep(10 * time.Second)
 		w.Write([]byte("done"))
+	}).Methods("GET")
+	router.HandleFunc("/ping", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte("pong"))
 	}).Methods("GET")
 
 	server := &http.Server{Addr: "0.0.0.0:8000", Handler: router}

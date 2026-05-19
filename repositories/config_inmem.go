@@ -25,7 +25,6 @@ func NewConfigInMemRepository() model.ConfigRepository {
 	}
 }
 
-// basically nadje sve verzije koje imaju isti prefix i nadje najveci broj, pa vrati taj broj + 1
 func (r *ConfigInMemRepository) getNextConfigVersionNumber(name, prefix string) int {
 	maxNum := 0
 	for _, config := range r.configs {
@@ -40,7 +39,6 @@ func (r *ConfigInMemRepository) getNextConfigVersionNumber(name, prefix string) 
 	}
 	return maxNum + 1
 }
-
 func (r *ConfigInMemRepository) getNextGroupVersionNumber(name, prefix string) int {
 	maxNum := 0
 	for _, group := range r.groups {
@@ -54,6 +52,26 @@ func (r *ConfigInMemRepository) getNextGroupVersionNumber(name, prefix string) i
 		}
 	}
 	return maxNum + 1
+}
+
+func parseLabels(labels string) map[string]string {
+	result := make(map[string]string)
+	pairs := strings.Split(labels, ";")
+	for _, pair := range pairs {
+		parts := strings.Split(pair, ":")
+		if len(parts) == 2 {
+			result[parts[0]] = parts[1]
+		}
+	}
+	return result
+}
+func matchesLabels(configLabels, searchLabels map[string]string) bool {
+	for k, v := range searchLabels {
+		if configLabels[k] != v {
+			return false
+		}
+	}
+	return true
 }
 
 // configs
@@ -154,6 +172,62 @@ func (r *ConfigInMemRepository) DeleteConfig(name, version string) error {
 	return nil
 }
 
+func (r *ConfigInMemRepository) GetConfigsByLabels(groupName, version, labels string) ([]model.Config, error) {
+	group, err := r.GetGroup(groupName, version)
+	if err != nil {
+		return nil, err
+	}
+
+	searchLabels := parseLabels(labels)
+	var matched []model.Config
+
+	for _, config := range group.Configs {
+		if matchesLabels(config.Labels, searchLabels) {
+			matched = append(matched, config)
+		}
+	}
+
+	return matched, nil
+}
+
+func (r *ConfigInMemRepository) DeleteConfigsByLabels(groupName, version, labels string) error {
+	group, err := r.GetGroup(groupName, version)
+	if err != nil {
+		return err
+	}
+
+	searchLabels := parseLabels(labels)
+
+	var remaining []model.Config
+	for _, config := range group.Configs {
+		if !matchesLabels(config.Labels, searchLabels) {
+			remaining = append(remaining, config)
+		}
+	}
+
+	group.Configs = remaining
+
+	dotCount := strings.Count(group.Version, ".")
+	if dotCount >= 2 {
+		group.Version = group.Version + ".1"
+	} else {
+		prefix := group.Version + "."
+		if dotCount > 1 {
+			lastDot := strings.LastIndex(group.Version, ".")
+			prefix = group.Version[:lastDot] + "."
+		}
+		nextVersionNum := r.getNextGroupVersionNumber(groupName, prefix)
+		group.Version = fmt.Sprintf("%s%d", prefix, nextVersionNum)
+	}
+
+	group.ID = uuid.New().String()
+	group.Configs = copyConfigs(group.Configs)
+
+	newKey := r.buildKey(group.GroupName, group.Version)
+	r.groups[newKey] = group
+	return nil
+}
+
 // groups
 func copyConfigs(src []model.Config) []model.Config {
 	if src == nil {
@@ -162,6 +236,7 @@ func copyConfigs(src []model.Config) []model.Config {
 	dst := make([]model.Config, len(src))
 	for i, c := range src {
 		c.Parameters = copyParams(c.Parameters)
+		c.Labels = copyParams(c.Labels)
 		dst[i] = c
 	}
 	return dst

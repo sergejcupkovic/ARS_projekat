@@ -66,3 +66,11 @@ func (s ConfigService) GetConfigVersions(name string) []string {
 func (s ConfigService) DeleteConfig(name, version string) error {
 	return s.repo.DeleteConfig(name, version)
 }
+
+func (s ConfigService) GetConfigsByLabels(groupName, version, labels string) ([]model.Config, error) {
+	return s.repo.GetConfigsByLabels(groupName, version, labels)
+}
+
+func (s ConfigService) DeleteConfigsByLabels(groupName, version, labels string) error {
+	return s.repo.DeleteConfigsByLabels(groupName, version, labels)
+}

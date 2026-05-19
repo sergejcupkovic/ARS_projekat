@@ -5,6 +5,7 @@ type Config struct {
 	Name       string            `json:"name"`
 	Version    string            `json:"version"`
 	Parameters map[string]string `json:"parameters"`
+	Labels     map[string]string `json:"labels"`
 }
 
 type ConfigGroup struct {
@@ -21,6 +22,8 @@ type ConfigRepository interface {
 	DeleteConfig(name, version string) error
 	GetConfigByID(id string) (Config, error)
 	GetConfigVersions(name string) []string
+	GetConfigsByLabels(groupName, version, labels string) ([]Config, error)
+	DeleteConfigsByLabels(groupName, version, labels string) error
 
 	CreateGroup(group ConfigGroup) error
 	GetGroup(name, version string) (ConfigGroup, error)
