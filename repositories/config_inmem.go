@@ -57,6 +57,55 @@ func copyParams(src map[string]string) map[string]string {
 	return dst
 }
 
+func (r *ConfigInMemRepository) findNewerPatchVersion(name, version string) string {
+	dotCount := strings.Count(version, ".")
+	var expectedNewVersion string
+
+	if dotCount == 0 || dotCount == 1 {
+		expectedNewVersion = version + ".1"
+	} else {
+
+		lastDotIndex := strings.LastIndex(version, ".")
+		basePart := version[:lastDotIndex+1]
+		suffix := version[lastDotIndex+1:]
+
+		if num, err := strconv.Atoi(suffix); err == nil {
+			expectedNewVersion = fmt.Sprintf("%s%d", basePart, num+1)
+		}
+	}
+
+	key := r.buildKey(name, expectedNewVersion)
+	if _, exists := r.configs[key]; exists {
+		return expectedNewVersion
+	}
+
+	return ""
+}
+
+func (r *ConfigInMemRepository) findNewerPatchVersionGroup(name, version string) string {
+	dotCount := strings.Count(version, ".")
+	var expectedNewVersion string
+
+	if dotCount == 0 || dotCount == 1 {
+		expectedNewVersion = version + ".1"
+	} else {
+		lastDotIndex := strings.LastIndex(version, ".")
+		basePart := version[:lastDotIndex+1]
+		suffix := version[lastDotIndex+1:]
+
+		if num, err := strconv.Atoi(suffix); err == nil {
+			expectedNewVersion = fmt.Sprintf("%s%d", basePart, num+1)
+		}
+	}
+
+	key := r.buildKey(name, expectedNewVersion)
+	if _, exists := r.groups[key]; exists {
+		return expectedNewVersion
+	}
+
+	return ""
+}
+
 func (r *ConfigInMemRepository) CreateConfig(config model.Config) error {
 	key := r.buildKey(config.Name, config.Version)
 
@@ -100,11 +149,16 @@ func (r *ConfigInMemRepository) UpdateConfig(config model.Config) (model.Config,
 		return model.Config{}, fmt.Errorf("config %s version %s not found", config.Name, config.Version)
 	}
 
+	newerVersion := r.findNewerPatchVersion(config.Name, config.Version)
+	if newerVersion != "" {
+		return model.Config{}, fmt.Errorf("config %s version %s already has newer version %s. You must update version %s instead", config.Name, config.Version, newerVersion, newerVersion)
+	}
+
 	oldVersion := config.Version
 
 	dotCount := strings.Count(oldVersion, ".")
 
-	if dotCount == 1 {
+	if dotCount <= 1 {
 
 		config.Version = oldVersion + ".1"
 	} else {
@@ -186,7 +240,7 @@ func (r *ConfigInMemRepository) DeleteConfigsByLabels(groupName, version, labels
 	oldVersion := version
 	dotCount := strings.Count(oldVersion, ".")
 
-	if dotCount == 1 {
+	if dotCount <= 1 {
 
 		group.Version = oldVersion + ".1"
 	} else {
@@ -265,11 +319,16 @@ func (r *ConfigInMemRepository) UpdateGroup(group model.ConfigGroup) (model.Conf
 		return model.ConfigGroup{}, fmt.Errorf("group %s version %s not found", group.GroupName, group.Version)
 	}
 
+	newerVersion := r.findNewerPatchVersionGroup(group.GroupName, group.Version)
+	if newerVersion != "" {
+		return model.ConfigGroup{}, fmt.Errorf("group %s version %s already has newer version %s. You must update version %s instead", group.GroupName, group.Version, newerVersion, newerVersion)
+	}
+
 	oldVersion := group.Version
 
 	dotCount := strings.Count(oldVersion, ".")
 
-	if dotCount == 1 {
+	if dotCount <= 1 {
 
 		group.Version = oldVersion + ".1"
 	} else {
