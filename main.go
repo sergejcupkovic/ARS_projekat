@@ -7,43 +7,43 @@ import (
 	"os"
 	"os/signal"
 	"projekat/handlers"
-	"projekat/model"
 	"projekat/repositories"
 	"projekat/services"
 	"syscall"
 	"time"
 
-	"github.com/google/uuid"
 	"github.com/gorilla/mux"
 	"golang.org/x/time/rate"
 )
 
 func main() {
+
 	repo := repositories.NewConfigInMemRepository()
 
-	repo.CreateConfig(model.Config{
-		ID:      uuid.New().String(),
-		Name:    "config",
-		Version: "v0.1",
-		Parameters: map[string]string{
-			"key1": "value1",
-			"key2": "value2",
-		},
-	})
-	repo.CreateGroup(model.ConfigGroup{
-		ID:        uuid.New().String(),
-		GroupName: "group",
-		Version:   "v0.1",
-		Configs: []model.Config{
-			{
-				ID:         "test_id",
-				Name:       "groupconfig",
-				Version:    "v0.0",
-				Parameters: map[string]string{"key0": "value0", "key01": "value01"},
+	/*
+		repo.CreateConfig(model.Config{
+			ID:      uuid.New().String(),
+			Name:    "config",
+			Version: "v0.1",
+			Parameters: map[string]string{
+				"key1": "value1",
+				"key2": "value2",
 			},
-		},
-	})
-
+		})
+		repo.CreateGroup(model.ConfigGroup{
+			ID:        uuid.New().String(),
+			GroupName: "group",
+			Version:   "v0.1",
+			Configs: []model.Config{
+				{
+					ID:         "test_id",
+					Name:       "groupconfig",
+					Version:    "v0.0",
+					Parameters: map[string]string{"key0": "value0", "key01": "value01"},
+				},
+			},
+		})
+	*/
 	service := services.NewConfigService(repo)
 
 	httpHandler := handlers.NewConfigHandler(service)
