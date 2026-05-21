@@ -25,35 +25,6 @@ func NewConfigInMemRepository() model.ConfigRepository {
 	}
 }
 
-func (r *ConfigInMemRepository) getNextConfigVersionNumber(name, prefix string) int {
-	maxNum := 0
-	for _, config := range r.configs {
-		if config.Name == name && strings.HasPrefix(config.Version, prefix) {
-			suffix := strings.TrimPrefix(config.Version, prefix)
-			if num, err := strconv.Atoi(suffix); err == nil {
-				if num > maxNum {
-					maxNum = num
-				}
-			}
-		}
-	}
-	return maxNum + 1
-}
-func (r *ConfigInMemRepository) getNextGroupVersionNumber(name, prefix string) int {
-	maxNum := 0
-	for _, group := range r.groups {
-		if group.GroupName == name && strings.HasPrefix(group.Version, prefix) {
-			suffix := strings.TrimPrefix(group.Version, prefix)
-			if num, err := strconv.Atoi(suffix); err == nil {
-				if num > maxNum {
-					maxNum = num
-				}
-			}
-		}
-	}
-	return maxNum + 1
-}
-
 func parseLabels(labels string) map[string]string {
 	result := make(map[string]string)
 	pairs := strings.Split(labels, ";")
@@ -122,24 +93,29 @@ func (r *ConfigInMemRepository) GetConfigByID(id string) (model.Config, error) {
 }
 
 func (r *ConfigInMemRepository) UpdateConfig(config model.Config) (model.Config, error) {
-	key := r.buildKey(config.Name, config.Version)
+	oldKey := r.buildKey(config.Name, config.Version)
 
-	_, exists := r.configs[key]
+	_, exists := r.configs[oldKey]
 	if !exists {
 		return model.Config{}, fmt.Errorf("config %s version %s not found", config.Name, config.Version)
 	}
 
-	dotCount := strings.Count(config.Version, ".")
-	if dotCount >= 2 {
-		config.Version = config.Version + ".1"
+	oldVersion := config.Version
+
+	dotCount := strings.Count(oldVersion, ".")
+
+	if dotCount == 1 {
+
+		config.Version = oldVersion + ".1"
 	} else {
-		prefix := config.Version + "."
-		if dotCount > 1 {
-			lastDot := strings.LastIndex(config.Version, ".")
-			prefix = config.Version[:lastDot] + "."
+
+		lastDotIndex := strings.LastIndex(oldVersion, ".")
+		basePart := oldVersion[:lastDotIndex+1]
+		suffix := oldVersion[lastDotIndex+1:]
+
+		if num, err := strconv.Atoi(suffix); err == nil {
+			config.Version = fmt.Sprintf("%s%d", basePart, num+1)
 		}
-		nextVersionNum := r.getNextConfigVersionNumber(config.Name, prefix)
-		config.Version = fmt.Sprintf("%s%d", prefix, nextVersionNum)
 	}
 
 	config.ID = uuid.New().String()
@@ -207,17 +183,21 @@ func (r *ConfigInMemRepository) DeleteConfigsByLabels(groupName, version, labels
 
 	group.Configs = remaining
 
-	dotCount := strings.Count(group.Version, ".")
-	if dotCount >= 2 {
-		group.Version = group.Version + ".1"
+	oldVersion := version
+	dotCount := strings.Count(oldVersion, ".")
+
+	if dotCount == 1 {
+
+		group.Version = oldVersion + ".1"
 	} else {
-		prefix := group.Version + "."
-		if dotCount > 1 {
-			lastDot := strings.LastIndex(group.Version, ".")
-			prefix = group.Version[:lastDot] + "."
+
+		lastDotIndex := strings.LastIndex(oldVersion, ".")
+		basePart := oldVersion[:lastDotIndex+1]
+		suffix := oldVersion[lastDotIndex+1:]
+
+		if num, err := strconv.Atoi(suffix); err == nil {
+			group.Version = fmt.Sprintf("%s%d", basePart, num+1)
 		}
-		nextVersionNum := r.getNextGroupVersionNumber(groupName, prefix)
-		group.Version = fmt.Sprintf("%s%d", prefix, nextVersionNum)
 	}
 
 	group.ID = uuid.New().String()
@@ -278,24 +258,28 @@ func (r *ConfigInMemRepository) GetGroupByID(id string) (model.ConfigGroup, erro
 }
 
 func (r *ConfigInMemRepository) UpdateGroup(group model.ConfigGroup) (model.ConfigGroup, error) {
-	key := r.buildKey(group.GroupName, group.Version)
+	oldKey := r.buildKey(group.GroupName, group.Version)
 
-	_, exists := r.groups[key]
+	_, exists := r.groups[oldKey]
 	if !exists {
 		return model.ConfigGroup{}, fmt.Errorf("group %s version %s not found", group.GroupName, group.Version)
 	}
 
-	dotCount := strings.Count(group.Version, ".")
-	if dotCount >= 2 {
-		group.Version = group.Version + ".1"
+	oldVersion := group.Version
+
+	dotCount := strings.Count(oldVersion, ".")
+
+	if dotCount == 1 {
+
+		group.Version = oldVersion + ".1"
 	} else {
-		prefix := group.Version + "."
-		if dotCount > 1 {
-			lastDot := strings.LastIndex(group.Version, ".")
-			prefix = group.Version[:lastDot] + "."
+		lastDotIndex := strings.LastIndex(oldVersion, ".")
+		basePart := oldVersion[:lastDotIndex+1]
+		suffix := oldVersion[lastDotIndex+1:]
+
+		if num, err := strconv.Atoi(suffix); err == nil {
+			group.Version = fmt.Sprintf("%s%d", basePart, num+1)
 		}
-		nextVersionNum := r.getNextGroupVersionNumber(group.GroupName, prefix)
-		group.Version = fmt.Sprintf("%s%d", prefix, nextVersionNum)
 	}
 
 	group.ID = uuid.New().String()
