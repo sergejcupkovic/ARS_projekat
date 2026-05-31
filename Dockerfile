@@ -1,5 +1,5 @@
 # Build stage
-FROM golang:1.20-alpine AS builder
+FROM golang:1.26-alpine AS builder
 WORKDIR /app
 ENV CGO_ENABLED=0 GOOS=linux GOARCH=amd64
 COPY go.mod go.sum ./
@@ -13,5 +13,5 @@ RUN addgroup -S app && adduser -S -G app app
 WORKDIR /app
 COPY --from=builder /app/server .
 USER app
-EXPOSE 8000
+EXPOSE 8080
 CMD ["./server"]
