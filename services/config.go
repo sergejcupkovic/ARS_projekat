@@ -74,3 +74,19 @@ func (s ConfigService) GetConfigsByLabels(groupName, version, labels string) ([]
 func (s ConfigService) DeleteConfigsByLabels(groupName, version, labels string) error {
 	return s.repo.DeleteConfigsByLabels(groupName, version, labels)
 }
+
+func (s ConfigService) GetConfigsByPrefix(prefix string) ([]model.Config, error) {
+	return s.repo.GetConfigsByPrefix(prefix)
+}
+
+func (s ConfigService) GetGroupsByPrefix(prefix string) ([]model.ConfigGroup, error) {
+	return s.repo.GetGroupsByPrefix(prefix)
+}
+
+func (s ConfigService) DeleteConfigsByPrefix(prefix string) error {
+	return s.repo.DeleteConfigsByPrefix(prefix)
+}
+
+func (s ConfigService) DeleteGroupsByPrefix(prefix string) error {
+	return s.repo.DeleteGroupsByPrefix(prefix)
+}

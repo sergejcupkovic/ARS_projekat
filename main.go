@@ -2,11 +2,13 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
 	"os/signal"
 	"projekat/handlers"
+	"projekat/model"
 	"projekat/repositories"
 	"projekat/services"
 	"syscall"
@@ -16,34 +18,37 @@ import (
 	"golang.org/x/time/rate"
 )
 
+func mustConnectConsul(addr string) model.ConfigRepository {
+	for i := 0; i < 15; i++ {
+		repo, err := repositories.NewConfigConsulRepository(addr)
+		if err == nil {
+			log.Printf("Connected to Consul at %s", addr)
+			return repo
+		}
+		log.Printf("Consul not ready (%d/15): %v — retrying in 2s", i+1, err)
+		time.Sleep(2 * time.Second)
+	}
+	log.Fatalf("Could not connect to Consul at %s after 15 attempts", addr)
+	return nil
+}
+
 func main() {
-	repo := repositories.NewConfigInMemRepository()
+	db := os.Getenv("DB")
+	if db == "" {
+		db = "consul"
+	}
+	dbPort := os.Getenv("DBPORT")
+	if dbPort == "" {
+		dbPort = "8500"
+	}
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
 
-	/*
-		repo.CreateConfig(model.Config{
-			ID:      uuid.New().String(),
-			Name:    "config",
-			Version: "v0.1",
-			Parameters: map[string]string{
-				"key1": "value1",
-				"key2": "value2",
-			},
-		})
-		repo.CreateGroup(model.ConfigGroup{
-			ID:        uuid.New().String(),
-			GroupName: "group",
-			Version:   "v0.1",
-			Configs: []model.Config{
-				{
-					ID:         "test_id",
-					Name:       "groupconfig",
-					Version:    "v0.0",
-					Parameters: map[string]string{"key0": "value0", "key01": "value01"},
-				},
-			},
-		})
-	*/
+	consulAddr := fmt.Sprintf("%s:%s", db, dbPort)
 
+	repo := mustConnectConsul(consulAddr)
 	service := services.NewConfigService(repo)
 
 	httpHandler := handlers.NewConfigHandler(service)
@@ -55,6 +60,10 @@ func main() {
 	router.Use(handlers.RateLimit(limiter))
 
 	router.HandleFunc("/configs/id/{id}", httpHandler.GetConfigByID).Methods("GET")
+	router.HandleFunc("/configs/prefix/{prefix:[^/]*}", httpHandler.DeleteConfigsByPrefix).Methods("DELETE")
+	router.HandleFunc("/configs/prefix/", httpHandler.DeleteConfigsByPrefix).Methods("DELETE")
+	router.HandleFunc("/configs/prefix/{prefix:[^/]*}", httpHandler.GetConfigsByPrefix).Methods("GET")
+	router.HandleFunc("/configs/prefix/", httpHandler.GetConfigsByPrefix).Methods("GET")
 	router.HandleFunc("/configs/{name}/versions", httpHandler.GetConfigVersions).Methods("GET")
 	router.HandleFunc("/configs/{name}/{version}", httpHandler.GetConfig).Methods("GET")
 	router.HandleFunc("/configs", httpHandler.CreateConfig).Methods("POST")
@@ -64,13 +73,16 @@ func main() {
 	router.HandleFunc("/groups/{name}/{version}/configs", httpHandler.DeleteConfigsByLabels).Methods("DELETE")
 
 	router.HandleFunc("/groups/id/{id}", groupHandler.GetGroupByID).Methods("GET")
+	router.HandleFunc("/groups/prefix/{prefix:[^/]*}", groupHandler.DeleteGroupsByPrefix).Methods("DELETE")
+	router.HandleFunc("/groups/prefix/", groupHandler.DeleteGroupsByPrefix).Methods("DELETE")
+	router.HandleFunc("/groups/prefix/{prefix:[^/]*}", groupHandler.GetGroupsByPrefix).Methods("GET")
+	router.HandleFunc("/groups/prefix/", groupHandler.GetGroupsByPrefix).Methods("GET")
 	router.HandleFunc("/groups/{name}/versions", groupHandler.GetGroupVersions).Methods("GET")
 	router.HandleFunc("/groups/{name}/{version}", groupHandler.GetGroup).Methods("GET")
 	router.HandleFunc("/groups", groupHandler.CreateGroup).Methods("POST")
 	router.HandleFunc("/groups/{name}/{version}", groupHandler.DeleteGroup).Methods("DELETE")
 	router.HandleFunc("/groups", groupHandler.UpdateGroup).Methods("PUT")
-	router.HandleFunc("/groups/{name}/versions", groupHandler.GetGroupVersions).Methods("GET")
-	//helper
+
 	router.HandleFunc("/slow", func(w http.ResponseWriter, r *http.Request) {
 		time.Sleep(10 * time.Second)
 		w.Write([]byte("done"))
@@ -80,13 +92,14 @@ func main() {
 		w.Write([]byte("pong"))
 	}).Methods("GET")
 
-	server := &http.Server{Addr: "0.0.0.0:8000", Handler: router}
+	addr := fmt.Sprintf("0.0.0.0:%s", port)
+	server := &http.Server{Addr: addr, Handler: router}
 	go func() {
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Fatalf("listen: %s\n", err)
 		}
 	}()
-	log.Println("Server started on 0.0.0.0:8000")
+	log.Printf("Server started on %s", addr)
 
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
@@ -100,5 +113,4 @@ func main() {
 		log.Fatalf("Server forced to shutdown: %v", err)
 	}
 	log.Println("Graceful shutdown succeeded")
-
 }

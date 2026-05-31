@@ -24,6 +24,8 @@ type ConfigRepository interface {
 	GetConfigVersions(name string) []string
 	GetConfigsByLabels(groupName, version, labels string) ([]Config, error)
 	DeleteConfigsByLabels(groupName, version, labels string) error
+	GetConfigsByPrefix(prefix string) ([]Config, error)
+	DeleteConfigsByPrefix(prefix string) error
 
 	CreateGroup(group ConfigGroup) error
 	GetGroup(name, version string) (ConfigGroup, error)
@@ -31,4 +33,6 @@ type ConfigRepository interface {
 	UpdateGroup(group ConfigGroup) (ConfigGroup, error)
 	DeleteGroup(name, version string) error
 	GetGroupVersions(name string) []string
+	GetGroupsByPrefix(prefix string) ([]ConfigGroup, error)
+	DeleteGroupsByPrefix(prefix string) error
 }

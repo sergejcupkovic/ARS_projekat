@@ -1,0 +1,411 @@
+{
+  "info": {
+    "_postman_id": "68c0d0e3-4109-4883-ac64-37a602aa02df",
+    "name": "ARS",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Configs",
+      "item": [
+        {
+          "name": "Labels",
+          "item": [
+            {
+              "name": "get configs by label",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8080/groups/group/v0.1/configs?labels=l1:v1%3Bl2:v2",
+                  "protocol": "http",
+                  "host": ["localhost"],
+                  "port": "8080",
+                  "path": ["groups", "group", "v0.1", "configs"],
+                  "query": [{ "key": "labels", "value": "l1:v1%3Bl2:v2" }]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "delete configs by label",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8080/groups/group/v0.1/configs?labels=l1:v1%3Bl2:v2",
+                  "protocol": "http",
+                  "host": ["localhost"],
+                  "port": "8080",
+                  "path": ["groups", "group", "v0.1", "configs"],
+                  "query": [{ "key": "labels", "value": "l1:v1%3Bl2:v2" }]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "get config",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/configs/config/v0.1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["configs", "config", "v0.1"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get config by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/configs/id/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["configs", "id", ""]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get config versions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/configs/config/versions",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["configs", "config", "versions"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "create config",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"config\",\r\n    \"version\": \"v0.1\",\r\n    \"parameters\": {\r\n        \"key1\": \"value1\",\r\n        \"key2\": \"value2\"\r\n    }\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "http://localhost:8080/configs",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["configs"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update config",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"config\",\r\n    \"version\": \"v0.1\",\r\n    \"parameters\": {\r\n        \"key1\": \"updatedvalue\"\r\n    }\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "http://localhost:8080/configs",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["configs"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete config",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/configs/config/v0.1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["configs", "config", "v0.1"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get configs by prefix (all)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/configs/prefix/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["configs", "prefix", ""]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get configs by prefix",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/configs/prefix/config",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["configs", "prefix", "config"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete configs by prefix (all)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/configs/prefix/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["configs", "prefix", ""]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete configs by prefix",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/configs/prefix/config",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["configs", "prefix", "config"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Groups",
+      "item": [
+        {
+          "name": "get group by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/groups/id/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["groups", "id", ""]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get group",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/groups/group/v0.1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["groups", "group", "v0.1"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get group versions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/groups/group/versions",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["groups", "group", "versions"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "create group",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"group_name\": \"group\",\r\n    \"version\": \"v0.1\",\r\n    \"configs\": [\r\n        {\r\n            \"name\": \"config1\",\r\n            \"version\": \"v0.1\",\r\n            \"parameters\": {\"key1\": \"value1\"},\r\n            \"labels\": {\"l1\": \"v1\", \"l2\": \"v2\"}\r\n        },\r\n        {\r\n            \"name\": \"config2\",\r\n            \"version\": \"v0.1\",\r\n            \"parameters\": {\"key2\": \"value2\"},\r\n            \"labels\": {\"l1\": \"v1\", \"l3\": \"v3\"}\r\n        }\r\n    ]\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "http://localhost:8080/groups",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["groups"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update group",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"group_name\": \"group\",\r\n    \"version\": \"v0.1\",\r\n    \"configs\": [\r\n        {\r\n            \"name\": \"config1\",\r\n            \"version\": \"v0.1\",\r\n            \"parameters\": {\"key1\": \"value1\"},\r\n            \"labels\": {\"l1\": \"v1\", \"l2\": \"v2\"}\r\n        },\r\n        {\r\n            \"name\": \"config2\",\r\n            \"version\": \"v0.1\",\r\n            \"parameters\": {\"key2\": \"value2\"},\r\n            \"labels\": {\"l1\": \"v1\", \"l3\": \"v3\"}\r\n        },\r\n        {\r\n            \"name\": \"config3\",\r\n            \"version\": \"v0.1\",\r\n            \"parameters\": {\"key3\": \"value3\"},\r\n            \"labels\": {\"l1\": \"v1\", \"l2\": \"v2\"}\r\n        }\r\n    ]\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "http://localhost:8080/groups",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["groups"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete group",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/groups/group/v0.1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["groups", "group", "v0.1"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get groups by prefix (all)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/groups/prefix/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["groups", "prefix", ""]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get groups by prefix",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/groups/prefix/group",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["groups", "prefix", "group"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete groups by prefix (all)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/groups/prefix/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["groups", "prefix", ""]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete groups by prefix",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/groups/prefix/group",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["groups", "prefix", "group"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Helper",
+      "item": [
+        {
+          "name": "ping",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/ping",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["ping"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "slow",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/slow",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["slow"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
