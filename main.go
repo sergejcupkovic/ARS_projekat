@@ -60,6 +60,8 @@ func main() {
 	router.Use(handlers.RateLimit(limiter))
 
 	router.HandleFunc("/configs/id/{id}", httpHandler.GetConfigByID).Methods("GET")
+	router.HandleFunc("/configs/prefix/{prefix:[^/]*}", httpHandler.DeleteConfigsByPrefix).Methods("DELETE")
+	router.HandleFunc("/configs/prefix/", httpHandler.DeleteConfigsByPrefix).Methods("DELETE")
 	router.HandleFunc("/configs/prefix/{prefix:[^/]*}", httpHandler.GetConfigsByPrefix).Methods("GET")
 	router.HandleFunc("/configs/prefix/", httpHandler.GetConfigsByPrefix).Methods("GET")
 	router.HandleFunc("/configs/{name}/versions", httpHandler.GetConfigVersions).Methods("GET")
@@ -69,10 +71,10 @@ func main() {
 	router.HandleFunc("/configs", httpHandler.UpdateConfig).Methods("PUT")
 	router.HandleFunc("/groups/{name}/{version}/configs", httpHandler.GetConfigsByLabels).Methods("GET")
 	router.HandleFunc("/groups/{name}/{version}/configs", httpHandler.DeleteConfigsByLabels).Methods("DELETE")
-	router.HandleFunc("/configs/prefix/{prefix:[^/]*}", httpHandler.DeleteConfigsByPrefix).Methods("DELETE")
-	router.HandleFunc("/configs/prefix/", httpHandler.DeleteConfigsByPrefix).Methods("DELETE")
 
 	router.HandleFunc("/groups/id/{id}", groupHandler.GetGroupByID).Methods("GET")
+	router.HandleFunc("/groups/prefix/{prefix:[^/]*}", groupHandler.DeleteGroupsByPrefix).Methods("DELETE")
+	router.HandleFunc("/groups/prefix/", groupHandler.DeleteGroupsByPrefix).Methods("DELETE")
 	router.HandleFunc("/groups/prefix/{prefix:[^/]*}", groupHandler.GetGroupsByPrefix).Methods("GET")
 	router.HandleFunc("/groups/prefix/", groupHandler.GetGroupsByPrefix).Methods("GET")
 	router.HandleFunc("/groups/{name}/versions", groupHandler.GetGroupVersions).Methods("GET")
@@ -80,8 +82,6 @@ func main() {
 	router.HandleFunc("/groups", groupHandler.CreateGroup).Methods("POST")
 	router.HandleFunc("/groups/{name}/{version}", groupHandler.DeleteGroup).Methods("DELETE")
 	router.HandleFunc("/groups", groupHandler.UpdateGroup).Methods("PUT")
-	router.HandleFunc("/groups/prefix/{prefix:[^/]*}", groupHandler.DeleteGroupsByPrefix).Methods("DELETE")
-	router.HandleFunc("/groups/prefix/", groupHandler.DeleteGroupsByPrefix).Methods("DELETE")
 
 	router.HandleFunc("/slow", func(w http.ResponseWriter, r *http.Request) {
 		time.Sleep(10 * time.Second)

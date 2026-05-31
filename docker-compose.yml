@@ -41,4 +41,4 @@ services:
     volumes:
       # NoSQL
       # <path_to_where_to_store_data_on_host_machine>:<database_specific_data_location>
-      - ./cosnul_store:/consul/data
+      - ./consul_store:/consul/data
