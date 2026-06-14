@@ -1,3 +1,13 @@
+// Config Service API.
+//
+// REST API for managing configs and config groups backed by Consul KV.
+//
+//	Schemes: http
+//	Host: localhost:8080
+//	BasePath: /
+//	Version: 1.0
+//
+// swagger:meta
 package main
 
 import (
@@ -14,6 +24,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/go-openapi/runtime/middleware"
 	"github.com/gorilla/mux"
 	"golang.org/x/time/rate"
 )
@@ -82,6 +93,13 @@ func main() {
 	router.HandleFunc("/groups", groupHandler.CreateGroup).Methods("POST")
 	router.HandleFunc("/groups/{name}/{version}", groupHandler.DeleteGroup).Methods("DELETE")
 	router.HandleFunc("/groups", groupHandler.UpdateGroup).Methods("PUT")
+
+	router.HandleFunc("/swagger.yaml", func(w http.ResponseWriter, r *http.Request) { http.ServeFile(w, r, "./swagger.yaml") })
+
+	//SwaggerUI
+	optionsDevelopers := middleware.SwaggerUIOpts{SpecURL: "swagger.yaml"}
+	developerDocumentationHandler := middleware.SwaggerUI(optionsDevelopers, nil)
+	router.Handle("/docs", developerDocumentationHandler)
 
 	router.HandleFunc("/slow", func(w http.ResponseWriter, r *http.Request) {
 		time.Sleep(10 * time.Second)

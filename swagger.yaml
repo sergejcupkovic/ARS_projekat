@@ -1,0 +1,553 @@
+basePath: /
+definitions:
+    Config:
+        properties:
+            id:
+                description: The unique ID of the config
+                type: string
+                x-go-name: ID
+            labels:
+                additionalProperties:
+                    type: string
+                description: Key-value labels used for filtering
+                type: object
+                x-go-name: Labels
+            name:
+                description: The name of the config
+                type: string
+                x-go-name: Name
+            parameters:
+                additionalProperties:
+                    type: string
+                description: Key-value parameters
+                type: object
+                x-go-name: Parameters
+            version:
+                description: The version of the config
+                type: string
+                x-go-name: Version
+        type: object
+        x-go-package: projekat/model
+    ConfigGroup:
+        properties:
+            configs:
+                description: Configs belonging to this group
+                items:
+                    $ref: '#/definitions/Config'
+                type: array
+                x-go-name: Configs
+            group_name:
+                description: The name of the group
+                type: string
+                x-go-name: GroupName
+            id:
+                description: The unique ID of the group
+                type: string
+                x-go-name: ID
+            version:
+                description: The version of the group
+                type: string
+                x-go-name: Version
+        type: object
+        x-go-package: projekat/model
+    CreateConfigRequest:
+        properties:
+            labels:
+                additionalProperties:
+                    type: string
+                type: object
+                x-go-name: Labels
+            name:
+                type: string
+                x-go-name: Name
+            parameters:
+                additionalProperties:
+                    type: string
+                type: object
+                x-go-name: Parameters
+            version:
+                type: string
+                x-go-name: Version
+        type: object
+        x-go-package: projekat/model
+    CreateGroupRequest:
+        properties:
+            configs:
+                items:
+                    $ref: '#/definitions/Config'
+                type: array
+                x-go-name: Configs
+            group_name:
+                type: string
+                x-go-name: GroupName
+            version:
+                type: string
+                x-go-name: Version
+        type: object
+        x-go-package: projekat/model
+    UpdateConfigRequest:
+        properties:
+            labels:
+                additionalProperties:
+                    type: string
+                type: object
+                x-go-name: Labels
+            name:
+                type: string
+                x-go-name: Name
+            parameters:
+                additionalProperties:
+                    type: string
+                type: object
+                x-go-name: Parameters
+            version:
+                type: string
+                x-go-name: Version
+        type: object
+        x-go-package: projekat/model
+    UpdateGroupRequest:
+        properties:
+            configs:
+                items:
+                    $ref: '#/definitions/Config'
+                type: array
+                x-go-name: Configs
+            group_name:
+                type: string
+                x-go-name: GroupName
+            version:
+                type: string
+                x-go-name: Version
+        type: object
+        x-go-package: projekat/model
+host: localhost:8080
+info:
+    description: REST API for managing configs and config groups backed by Consul KV.
+    title: Config Service API.
+    version: "1.0"
+paths:
+    /configs:
+        post:
+            operationId: createConfig
+            parameters:
+                - in: body
+                  name: Body
+                  required: true
+                  schema:
+                    $ref: '#/definitions/CreateConfigRequest'
+            responses:
+                "201":
+                    $ref: '#/responses/configResponse'
+                "400":
+                    $ref: '#/responses/errorResponse'
+                "409":
+                    $ref: '#/responses/errorResponse'
+            summary: Create a new config. ID is auto-generated.
+            tags:
+                - configs
+        put:
+            operationId: updateConfig
+            parameters:
+                - in: body
+                  name: Body
+                  required: true
+                  schema:
+                    $ref: '#/definitions/UpdateConfigRequest'
+            responses:
+                "200":
+                    $ref: '#/responses/configResponse'
+                "400":
+                    $ref: '#/responses/errorResponse'
+                "404":
+                    $ref: '#/responses/errorResponse'
+            summary: Update an existing config. Bumps the patch version.
+            tags:
+                - configs
+    /configs/{name}/{version}:
+        delete:
+            operationId: deleteConfig
+            parameters:
+                - in: path
+                  name: name
+                  required: true
+                  type: string
+                  x-go-name: Name
+                - in: path
+                  name: version
+                  required: true
+                  type: string
+                  x-go-name: Version
+            responses:
+                "204":
+                    $ref: '#/responses/noContent'
+                "404":
+                    $ref: '#/responses/errorResponse'
+            summary: Delete a config by name and version.
+            tags:
+                - configs
+        get:
+            operationId: getConfig
+            parameters:
+                - in: path
+                  name: name
+                  required: true
+                  type: string
+                  x-go-name: Name
+                - in: path
+                  name: version
+                  required: true
+                  type: string
+                  x-go-name: Version
+            responses:
+                "200":
+                    $ref: '#/responses/configResponse'
+                "404":
+                    $ref: '#/responses/errorResponse'
+            summary: Get a config by name and version.
+            tags:
+                - configs
+    /configs/{name}/versions:
+        get:
+            operationId: getConfigVersions
+            parameters:
+                - in: path
+                  name: name
+                  required: true
+                  type: string
+                  x-go-name: Name
+            responses:
+                "200":
+                    $ref: '#/responses/versionsResponse'
+            summary: List all versions for a given config name.
+            tags:
+                - configs
+    /configs/id/{id}:
+        get:
+            operationId: getConfigByID
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  type: string
+                  x-go-name: ID
+            responses:
+                "200":
+                    $ref: '#/responses/configResponse'
+                "404":
+                    $ref: '#/responses/errorResponse'
+            summary: Get a config by UUID.
+            tags:
+                - configs
+    /configs/prefix/:
+        delete:
+            operationId: deleteAllConfigs
+            responses:
+                "204":
+                    $ref: '#/responses/noContent'
+                "500":
+                    $ref: '#/responses/errorResponse'
+            summary: Delete all configs.
+            tags:
+                - configs
+        get:
+            operationId: getAllConfigs
+            responses:
+                "200":
+                    $ref: '#/responses/configsResponse'
+                "500":
+                    $ref: '#/responses/errorResponse'
+            summary: Get all configs.
+            tags:
+                - configs
+    /configs/prefix/{prefix}:
+        delete:
+            operationId: deleteConfigsByPrefix
+            parameters:
+                - in: path
+                  name: prefix
+                  required: true
+                  type: string
+                  x-go-name: Prefix
+            responses:
+                "204":
+                    $ref: '#/responses/noContent'
+                "500":
+                    $ref: '#/responses/errorResponse'
+            summary: Delete configs by key prefix.
+            tags:
+                - configs
+        get:
+            operationId: getConfigsByPrefix
+            parameters:
+                - in: path
+                  name: prefix
+                  required: true
+                  type: string
+                  x-go-name: Prefix
+            responses:
+                "200":
+                    $ref: '#/responses/configsResponse'
+                "500":
+                    $ref: '#/responses/errorResponse'
+            summary: Get configs by key prefix.
+            tags:
+                - configs
+    /groups:
+        post:
+            operationId: createGroup
+            parameters:
+                - in: body
+                  name: Body
+                  required: true
+                  schema:
+                    $ref: '#/definitions/CreateGroupRequest'
+            responses:
+                "201":
+                    $ref: '#/responses/groupResponse'
+                "400":
+                    $ref: '#/responses/errorResponse'
+                "409":
+                    $ref: '#/responses/errorResponse'
+            summary: Create a new config group. IDs are auto-generated.
+            tags:
+                - groups
+        put:
+            operationId: updateGroup
+            parameters:
+                - in: body
+                  name: Body
+                  required: true
+                  schema:
+                    $ref: '#/definitions/UpdateGroupRequest'
+            responses:
+                "200":
+                    $ref: '#/responses/groupResponse'
+                "400":
+                    $ref: '#/responses/errorResponse'
+                "404":
+                    $ref: '#/responses/errorResponse'
+            summary: Update an existing group. Bumps the patch version.
+            tags:
+                - groups
+    /groups/{name}/{version}:
+        delete:
+            operationId: deleteGroup
+            parameters:
+                - in: path
+                  name: name
+                  required: true
+                  type: string
+                  x-go-name: Name
+                - in: path
+                  name: version
+                  required: true
+                  type: string
+                  x-go-name: Version
+            responses:
+                "204":
+                    $ref: '#/responses/noContent'
+                "404":
+                    $ref: '#/responses/errorResponse'
+            summary: Delete a group by name and version.
+            tags:
+                - groups
+        get:
+            operationId: getGroup
+            parameters:
+                - in: path
+                  name: name
+                  required: true
+                  type: string
+                  x-go-name: Name
+                - in: path
+                  name: version
+                  required: true
+                  type: string
+                  x-go-name: Version
+            responses:
+                "200":
+                    $ref: '#/responses/groupResponse'
+                "404":
+                    $ref: '#/responses/errorResponse'
+            summary: Get a group by name and version.
+            tags:
+                - groups
+    /groups/{name}/{version}/configs:
+        delete:
+            operationId: deleteConfigsByLabels
+            parameters:
+                - in: path
+                  name: name
+                  required: true
+                  type: string
+                  x-go-name: Name
+                - in: path
+                  name: version
+                  required: true
+                  type: string
+                  x-go-name: Version
+                - description: Semicolon-separated key:value pairs e.g. env:prod;region:eu
+                  in: query
+                  name: labels
+                  required: true
+                  type: string
+                  x-go-name: Labels
+            responses:
+                "204":
+                    $ref: '#/responses/noContent'
+                "404":
+                    $ref: '#/responses/errorResponse'
+            summary: Delete configs within a group filtered by labels.
+            tags:
+                - configs
+        get:
+            operationId: getConfigsByLabels
+            parameters:
+                - in: path
+                  name: name
+                  required: true
+                  type: string
+                  x-go-name: Name
+                - in: path
+                  name: version
+                  required: true
+                  type: string
+                  x-go-name: Version
+                - description: Semicolon-separated key:value pairs e.g. env:prod;region:eu
+                  in: query
+                  name: labels
+                  required: true
+                  type: string
+                  x-go-name: Labels
+            responses:
+                "200":
+                    $ref: '#/responses/configsResponse'
+                "404":
+                    $ref: '#/responses/errorResponse'
+            summary: Get configs within a group filtered by labels.
+            tags:
+                - configs
+    /groups/{name}/versions:
+        get:
+            operationId: getGroupVersions
+            parameters:
+                - in: path
+                  name: name
+                  required: true
+                  type: string
+                  x-go-name: Name
+            responses:
+                "200":
+                    $ref: '#/responses/versionsResponse'
+            summary: List all versions for a given group name.
+            tags:
+                - groups
+    /groups/id/{id}:
+        get:
+            operationId: getGroupByID
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  type: string
+                  x-go-name: ID
+            responses:
+                "200":
+                    $ref: '#/responses/groupResponse'
+                "404":
+                    $ref: '#/responses/errorResponse'
+            summary: Get a group by UUID.
+            tags:
+                - groups
+    /groups/prefix/:
+        delete:
+            operationId: deleteAllGroups
+            responses:
+                "204":
+                    $ref: '#/responses/noContent'
+                "500":
+                    $ref: '#/responses/errorResponse'
+            summary: Delete all groups.
+            tags:
+                - groups
+        get:
+            operationId: getAllGroups
+            responses:
+                "200":
+                    $ref: '#/responses/groupsResponse'
+                "500":
+                    $ref: '#/responses/errorResponse'
+            summary: Get all groups.
+            tags:
+                - groups
+    /groups/prefix/{prefix}:
+        delete:
+            operationId: deleteGroupsByPrefix
+            parameters:
+                - in: path
+                  name: prefix
+                  required: true
+                  type: string
+                  x-go-name: Prefix
+            responses:
+                "204":
+                    $ref: '#/responses/noContent'
+                "500":
+                    $ref: '#/responses/errorResponse'
+            summary: Delete groups by key prefix.
+            tags:
+                - groups
+        get:
+            operationId: getGroupsByPrefix
+            parameters:
+                - in: path
+                  name: prefix
+                  required: true
+                  type: string
+                  x-go-name: Prefix
+            responses:
+                "200":
+                    $ref: '#/responses/groupsResponse'
+                "500":
+                    $ref: '#/responses/errorResponse'
+            summary: Get groups by key prefix.
+            tags:
+                - groups
+responses:
+    configResponse:
+        description: ""
+        schema:
+            $ref: '#/definitions/Config'
+    configsResponse:
+        description: ""
+        schema:
+            items:
+                $ref: '#/definitions/Config'
+            type: array
+    errorResponse:
+        description: ""
+    groupResponse:
+        description: ""
+        schema:
+            $ref: '#/definitions/ConfigGroup'
+    groupsResponse:
+        description: ""
+        schema:
+            items:
+                $ref: '#/definitions/ConfigGroup'
+            type: array
+    noContent:
+        description: ""
+    versionsResponse:
+        description: ""
+        schema:
+            properties:
+                versions:
+                    items:
+                        type: string
+                    type: array
+                    x-go-name: Versions
+            type: object
+schemes:
+    - http
+swagger: "2.0"

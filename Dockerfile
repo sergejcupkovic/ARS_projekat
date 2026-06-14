@@ -12,6 +12,7 @@ FROM alpine:3.18
 RUN addgroup -S app && adduser -S -G app app
 WORKDIR /app
 COPY --from=builder /app/server .
+COPY swagger.yaml .
 USER app
 EXPOSE 8080
 CMD ["./server"]

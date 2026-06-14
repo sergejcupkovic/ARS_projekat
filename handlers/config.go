@@ -28,7 +28,12 @@ func NewGroupHandler(service services.ConfigService) *GroupHandler {
 	return &GroupHandler{service: service}
 }
 
-// GET U postmanu localhost:8000/configs/{name}/{version}
+// swagger:route GET /configs/{name}/{version} configs getConfig
+// Get a config by name and version.
+// Responses:
+//
+//	200: configResponse
+//	404: errorResponse
 func (c *ConfigHandler) GetConfig(w http.ResponseWriter, r *http.Request) {
 	name := mux.Vars(r)["name"]
 	version := mux.Vars(r)["version"]
@@ -43,7 +48,12 @@ func (c *ConfigHandler) GetConfig(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(config)
 }
 
-// GET U postmanu localhost:8000/configs/id/{id}
+// swagger:route GET /configs/id/{id} configs getConfigByID
+// Get a config by UUID.
+// Responses:
+//
+//	200: configResponse
+//	404: errorResponse
 func (c *ConfigHandler) GetConfigByID(w http.ResponseWriter, r *http.Request) {
 	id := mux.Vars(r)["id"]
 
@@ -57,20 +67,46 @@ func (c *ConfigHandler) GetConfigByID(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(config)
 }
 
-// POST U postmanu localhost:8000/configs
-func (c *ConfigHandler) CreateConfig(w http.ResponseWriter, r *http.Request) {
-	var config model.Config
-
-	err := json.NewDecoder(r.Body).Decode(&config)
+// swagger:route GET /configs/prefix/{prefix} configs getConfigsByPrefix
+// Get configs by key prefix.
+// Responses:
+//
+//	200: configsResponse
+//	500: errorResponse
+func (c *ConfigHandler) GetConfigsByPrefix(w http.ResponseWriter, r *http.Request) {
+	prefix := mux.Vars(r)["prefix"]
+	configs, err := c.service.GetConfigsByPrefix(prefix)
 	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(configs)
+}
+
+// swagger:route POST /configs configs createConfig
+// Create a new config. ID is auto-generated.
+// Responses:
+//
+//	201: configResponse
+//	400: errorResponse
+//	409: errorResponse
+func (c *ConfigHandler) CreateConfig(w http.ResponseWriter, r *http.Request) {
+	var req model.CreateConfigRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	config.ID = uuid.New().String() //bugfix 19.05
+	config := model.Config{
+		ID:         uuid.New().String(),
+		Name:       req.Name,
+		Version:    req.Version,
+		Parameters: req.Parameters,
+		Labels:     req.Labels,
+	}
 
-	err = c.service.CreateConfig(config)
-	if err != nil {
+	if err := c.service.CreateConfig(config); err != nil {
 		http.Error(w, err.Error(), http.StatusConflict)
 		return
 	}
@@ -80,12 +116,25 @@ func (c *ConfigHandler) CreateConfig(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(config)
 }
 
-// PUT U postmanu localhost:8000/configs
+// swagger:route PUT /configs configs updateConfig
+// Update an existing config. Bumps the patch version.
+// Responses:
+//
+//	200: configResponse
+//	400: errorResponse
+//	404: errorResponse
 func (c *ConfigHandler) UpdateConfig(w http.ResponseWriter, r *http.Request) {
-	var config model.Config
-	if err := json.NewDecoder(r.Body).Decode(&config); err != nil {
+	var req model.UpdateConfigRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
+	}
+
+	config := model.Config{
+		Name:       req.Name,
+		Version:    req.Version,
+		Parameters: req.Parameters,
+		Labels:     req.Labels,
 	}
 
 	updated, err := c.service.UpdateConfig(config)
@@ -98,7 +147,11 @@ func (c *ConfigHandler) UpdateConfig(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(updated)
 }
 
-// GET localhost:8000/configs/{name}/versions
+// swagger:route GET /configs/{name}/versions configs getConfigVersions
+// List all versions for a given config name.
+// Responses:
+//
+//	200: versionsResponse
 func (c *ConfigHandler) GetConfigVersions(w http.ResponseWriter, r *http.Request) {
 	name := mux.Vars(r)["name"]
 
@@ -108,7 +161,12 @@ func (c *ConfigHandler) GetConfigVersions(w http.ResponseWriter, r *http.Request
 	json.NewEncoder(w).Encode(map[string][]string{"versions": versions})
 }
 
-// DELETE U postmanu localhost:8000/configs/{name}/{version}
+// swagger:route DELETE /configs/{name}/{version} configs deleteConfig
+// Delete a config by name and version.
+// Responses:
+//
+//	204: noContent
+//	404: errorResponse
 func (c *ConfigHandler) DeleteConfig(w http.ResponseWriter, r *http.Request) {
 	name := mux.Vars(r)["name"]
 	version := mux.Vars(r)["version"]
@@ -122,7 +180,12 @@ func (c *ConfigHandler) DeleteConfig(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// GET localhost:8000/groups/{name}/{version}/configs
+// swagger:route GET /groups/{name}/{version}/configs configs getConfigsByLabels
+// Get configs within a group filtered by labels.
+// Responses:
+//
+//	200: configsResponse
+//	404: errorResponse
 func (c *ConfigHandler) GetConfigsByLabels(w http.ResponseWriter, r *http.Request) {
 	name := mux.Vars(r)["name"]
 	version := mux.Vars(r)["version"]
@@ -138,7 +201,27 @@ func (c *ConfigHandler) GetConfigsByLabels(w http.ResponseWriter, r *http.Reques
 	json.NewEncoder(w).Encode(config)
 }
 
-// DELETE localhost:8000/groups/{name}/{version}/configs
+// swagger:route DELETE /configs/prefix/{prefix} configs deleteConfigsByPrefix
+// Delete configs by key prefix.
+// Responses:
+//
+//	204: noContent
+//	500: errorResponse
+func (c *ConfigHandler) DeleteConfigsByPrefix(w http.ResponseWriter, r *http.Request) {
+	prefix := mux.Vars(r)["prefix"]
+	if err := c.service.DeleteConfigsByPrefix(prefix); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// swagger:route DELETE /groups/{name}/{version}/configs configs deleteConfigsByLabels
+// Delete configs within a group filtered by labels.
+// Responses:
+//
+//	204: noContent
+//	404: errorResponse
 func (c *ConfigHandler) DeleteConfigsByLabels(w http.ResponseWriter, r *http.Request) {
 	name := mux.Vars(r)["name"]
 	version := mux.Vars(r)["version"]
@@ -153,7 +236,12 @@ func (c *ConfigHandler) DeleteConfigsByLabels(w http.ResponseWriter, r *http.Req
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// GET localhost:8000/groups/{name}/{version}
+// swagger:route GET /groups/{name}/{version} groups getGroup
+// Get a group by name and version.
+// Responses:
+//
+//	200: groupResponse
+//	404: errorResponse
 func (h *GroupHandler) GetGroup(w http.ResponseWriter, r *http.Request) {
 	name := mux.Vars(r)["name"]
 	version := mux.Vars(r)["version"]
@@ -168,7 +256,12 @@ func (h *GroupHandler) GetGroup(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(group)
 }
 
-// GET localhost:8000/groups/id/{id}
+// swagger:route GET /groups/id/{id} groups getGroupByID
+// Get a group by UUID.
+// Responses:
+//
+//	200: groupResponse
+//	404: errorResponse
 func (h *GroupHandler) GetGroupByID(w http.ResponseWriter, r *http.Request) {
 	id := mux.Vars(r)["id"]
 
@@ -182,16 +275,26 @@ func (h *GroupHandler) GetGroupByID(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(group)
 }
 
-// POST localhost:8000/groups
+// swagger:route POST /groups groups createGroup
+// Create a new config group. IDs are auto-generated.
+// Responses:
+//
+//	201: groupResponse
+//	400: errorResponse
+//	409: errorResponse
 func (h *GroupHandler) CreateGroup(w http.ResponseWriter, r *http.Request) {
-	var group model.ConfigGroup
-
-	if err := json.NewDecoder(r.Body).Decode(&group); err != nil {
+	var req model.CreateGroupRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	group.ID = uuid.New().String() //bugfix 19.05
+	group := model.ConfigGroup{
+		ID:        uuid.New().String(),
+		GroupName: req.GroupName,
+		Version:   req.Version,
+		Configs:   req.Configs,
+	}
 	for i := range group.Configs {
 		group.Configs[i].ID = uuid.New().String()
 	}
@@ -206,15 +309,25 @@ func (h *GroupHandler) CreateGroup(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(group)
 }
 
-// PUT localhost:8000/groups
+// swagger:route PUT /groups groups updateGroup
+// Update an existing group. Bumps the patch version.
+// Responses:
+//
+//	200: groupResponse
+//	400: errorResponse
+//	404: errorResponse
 func (h *GroupHandler) UpdateGroup(w http.ResponseWriter, r *http.Request) {
-	var group model.ConfigGroup
-
-	if err := json.NewDecoder(r.Body).Decode(&group); err != nil {
+	var req model.UpdateGroupRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
+	group := model.ConfigGroup{
+		GroupName: req.GroupName,
+		Version:   req.Version,
+		Configs:   req.Configs,
+	}
 	for i := range group.Configs {
 		group.Configs[i].ID = uuid.New().String()
 	}
@@ -229,7 +342,11 @@ func (h *GroupHandler) UpdateGroup(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(updated)
 }
 
-// GET localhost:8000/groups/{name}/versions
+// swagger:route GET /groups/{name}/versions groups getGroupVersions
+// List all versions for a given group name.
+// Responses:
+//
+//	200: versionsResponse
 func (h *GroupHandler) GetGroupVersions(w http.ResponseWriter, r *http.Request) {
 	name := mux.Vars(r)["name"]
 	versions := h.service.GetGroupVersions(name)
@@ -237,7 +354,12 @@ func (h *GroupHandler) GetGroupVersions(w http.ResponseWriter, r *http.Request) 
 	json.NewEncoder(w).Encode(map[string][]string{"versions": versions})
 }
 
-// DELETE localhost:8000/groups/{name}/{version}
+// swagger:route DELETE /groups/{name}/{version} groups deleteGroup
+// Delete a group by name and version.
+// Responses:
+//
+//	204: noContent
+//	404: errorResponse
 func (h *GroupHandler) DeleteGroup(w http.ResponseWriter, r *http.Request) {
 	name := mux.Vars(r)["name"]
 	version := mux.Vars(r)["version"]
@@ -250,17 +372,12 @@ func (h *GroupHandler) DeleteGroup(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func (c *ConfigHandler) GetConfigsByPrefix(w http.ResponseWriter, r *http.Request) {
-	prefix := mux.Vars(r)["prefix"]
-	configs, err := c.service.GetConfigsByPrefix(prefix)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(configs)
-}
-
+// swagger:route GET /groups/prefix/{prefix} groups getGroupsByPrefix
+// Get groups by key prefix.
+// Responses:
+//
+//	200: groupsResponse
+//	500: errorResponse
 func (h *GroupHandler) GetGroupsByPrefix(w http.ResponseWriter, r *http.Request) {
 	prefix := mux.Vars(r)["prefix"]
 	groups, err := h.service.GetGroupsByPrefix(prefix)
@@ -272,15 +389,12 @@ func (h *GroupHandler) GetGroupsByPrefix(w http.ResponseWriter, r *http.Request)
 	json.NewEncoder(w).Encode(groups)
 }
 
-func (c *ConfigHandler) DeleteConfigsByPrefix(w http.ResponseWriter, r *http.Request) {
-	prefix := mux.Vars(r)["prefix"]
-	if err := c.service.DeleteConfigsByPrefix(prefix); err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-	w.WriteHeader(http.StatusNoContent)
-}
-
+// swagger:route DELETE /groups/prefix/{prefix} groups deleteGroupsByPrefix
+// Delete groups by key prefix.
+// Responses:
+//
+//	204: noContent
+//	500: errorResponse
 func (h *GroupHandler) DeleteGroupsByPrefix(w http.ResponseWriter, r *http.Request) {
 	prefix := mux.Vars(r)["prefix"]
 	if err := h.service.DeleteGroupsByPrefix(prefix); err != nil {
