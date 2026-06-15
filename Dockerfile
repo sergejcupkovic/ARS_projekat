@@ -5,7 +5,7 @@ ENV CGO_ENABLED=0 GOOS=linux GOARCH=amd64
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN go build -o server ./main.go
+RUN go build -o server .
 
 # Runtime stage
 FROM alpine:3.18

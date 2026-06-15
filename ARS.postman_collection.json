@@ -1,8 +1,10 @@
 {
   "info": {
-    "_postman_id": "68c0d0e3-4109-4883-ac64-37a602aa02df",
+    "_postman_id": "4965f665-3f1e-4da8-bbf4-82d804e3ccae",
     "name": "ARS",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "54018975",
+    "_collection_link": "https://go.postman.co/collection/54018975-4965f665-3f1e-4da8-bbf4-82d804e3ccae?source=collection_link"
   },
   "item": [
     {
@@ -19,10 +21,22 @@
                 "url": {
                   "raw": "http://localhost:8080/groups/group/v0.1/configs?labels=l1:v1%3Bl2:v2",
                   "protocol": "http",
-                  "host": ["localhost"],
+                  "host": [
+                    "localhost"
+                  ],
                   "port": "8080",
-                  "path": ["groups", "group", "v0.1", "configs"],
-                  "query": [{ "key": "labels", "value": "l1:v1%3Bl2:v2" }]
+                  "path": [
+                    "groups",
+                    "group",
+                    "v0.1",
+                    "configs"
+                  ],
+                  "query": [
+                    {
+                      "key": "labels",
+                      "value": "l1:v1%3Bl2:v2"
+                    }
+                  ]
                 }
               },
               "response": []
@@ -35,10 +49,22 @@
                 "url": {
                   "raw": "http://localhost:8080/groups/group/v0.1/configs?labels=l1:v1%3Bl2:v2",
                   "protocol": "http",
-                  "host": ["localhost"],
+                  "host": [
+                    "localhost"
+                  ],
                   "port": "8080",
-                  "path": ["groups", "group", "v0.1", "configs"],
-                  "query": [{ "key": "labels", "value": "l1:v1%3Bl2:v2" }]
+                  "path": [
+                    "groups",
+                    "group",
+                    "v0.1",
+                    "configs"
+                  ],
+                  "query": [
+                    {
+                      "key": "labels",
+                      "value": "l1:v1%3Bl2:v2"
+                    }
+                  ]
                 }
               },
               "response": []
@@ -53,9 +79,15 @@
             "url": {
               "raw": "http://localhost:8080/configs/config/v0.1",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "8080",
-              "path": ["configs", "config", "v0.1"]
+              "path": [
+                "configs",
+                "config",
+                "v0.1"
+              ]
             }
           },
           "response": []
@@ -68,9 +100,15 @@
             "url": {
               "raw": "http://localhost:8080/configs/id/",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "8080",
-              "path": ["configs", "id", ""]
+              "path": [
+                "configs",
+                "id",
+                ""
+              ]
             }
           },
           "response": []
@@ -83,9 +121,15 @@
             "url": {
               "raw": "http://localhost:8080/configs/config/versions",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "8080",
-              "path": ["configs", "config", "versions"]
+              "path": [
+                "configs",
+                "config",
+                "versions"
+              ]
             }
           },
           "response": []
@@ -98,14 +142,22 @@
             "body": {
               "mode": "raw",
               "raw": "{\r\n    \"name\": \"config\",\r\n    \"version\": \"v0.1\",\r\n    \"parameters\": {\r\n        \"key1\": \"value1\",\r\n        \"key2\": \"value2\"\r\n    }\r\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "http://localhost:8080/configs",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "8080",
-              "path": ["configs"]
+              "path": [
+                "configs"
+              ]
             }
           },
           "response": []
@@ -118,14 +170,22 @@
             "body": {
               "mode": "raw",
               "raw": "{\r\n    \"name\": \"config\",\r\n    \"version\": \"v0.1\",\r\n    \"parameters\": {\r\n        \"key1\": \"updatedvalue\"\r\n    }\r\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "http://localhost:8080/configs",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "8080",
-              "path": ["configs"]
+              "path": [
+                "configs"
+              ]
             }
           },
           "response": []
@@ -138,9 +198,15 @@
             "url": {
               "raw": "http://localhost:8080/configs/config/v0.1",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "8080",
-              "path": ["configs", "config", "v0.1"]
+              "path": [
+                "configs",
+                "config",
+                "v0.1"
+              ]
             }
           },
           "response": []
@@ -151,11 +217,17 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:8080/configs/prefix/",
+              "raw": "http://localhost:8080/configs/prefix/con",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "8080",
-              "path": ["configs", "prefix", ""]
+              "path": [
+                "configs",
+                "prefix",
+                "con"
+              ]
             }
           },
           "response": []
@@ -168,9 +240,15 @@
             "url": {
               "raw": "http://localhost:8080/configs/prefix/config",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "8080",
-              "path": ["configs", "prefix", "config"]
+              "path": [
+                "configs",
+                "prefix",
+                "config"
+              ]
             }
           },
           "response": []
@@ -183,9 +261,15 @@
             "url": {
               "raw": "http://localhost:8080/configs/prefix/",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "8080",
-              "path": ["configs", "prefix", ""]
+              "path": [
+                "configs",
+                "prefix",
+                ""
+              ]
             }
           },
           "response": []
@@ -198,9 +282,15 @@
             "url": {
               "raw": "http://localhost:8080/configs/prefix/config",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "8080",
-              "path": ["configs", "prefix", "config"]
+              "path": [
+                "configs",
+                "prefix",
+                "config"
+              ]
             }
           },
           "response": []
@@ -218,9 +308,15 @@
             "url": {
               "raw": "http://localhost:8080/groups/id/",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "8080",
-              "path": ["groups", "id", ""]
+              "path": [
+                "groups",
+                "id",
+                ""
+              ]
             }
           },
           "response": []
@@ -233,9 +329,15 @@
             "url": {
               "raw": "http://localhost:8080/groups/group/v0.1",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "8080",
-              "path": ["groups", "group", "v0.1"]
+              "path": [
+                "groups",
+                "group",
+                "v0.1"
+              ]
             }
           },
           "response": []
@@ -248,9 +350,15 @@
             "url": {
               "raw": "http://localhost:8080/groups/group/versions",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "8080",
-              "path": ["groups", "group", "versions"]
+              "path": [
+                "groups",
+                "group",
+                "versions"
+              ]
             }
           },
           "response": []
@@ -263,14 +371,22 @@
             "body": {
               "mode": "raw",
               "raw": "{\r\n    \"group_name\": \"group\",\r\n    \"version\": \"v0.1\",\r\n    \"configs\": [\r\n        {\r\n            \"name\": \"config1\",\r\n            \"version\": \"v0.1\",\r\n            \"parameters\": {\"key1\": \"value1\"},\r\n            \"labels\": {\"l1\": \"v1\", \"l2\": \"v2\"}\r\n        },\r\n        {\r\n            \"name\": \"config2\",\r\n            \"version\": \"v0.1\",\r\n            \"parameters\": {\"key2\": \"value2\"},\r\n            \"labels\": {\"l1\": \"v1\", \"l3\": \"v3\"}\r\n        }\r\n    ]\r\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "http://localhost:8080/groups",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "8080",
-              "path": ["groups"]
+              "path": [
+                "groups"
+              ]
             }
           },
           "response": []
@@ -283,14 +399,22 @@
             "body": {
               "mode": "raw",
               "raw": "{\r\n    \"group_name\": \"group\",\r\n    \"version\": \"v0.1\",\r\n    \"configs\": [\r\n        {\r\n            \"name\": \"config1\",\r\n            \"version\": \"v0.1\",\r\n            \"parameters\": {\"key1\": \"value1\"},\r\n            \"labels\": {\"l1\": \"v1\", \"l2\": \"v2\"}\r\n        },\r\n        {\r\n            \"name\": \"config2\",\r\n            \"version\": \"v0.1\",\r\n            \"parameters\": {\"key2\": \"value2\"},\r\n            \"labels\": {\"l1\": \"v1\", \"l3\": \"v3\"}\r\n        },\r\n        {\r\n            \"name\": \"config3\",\r\n            \"version\": \"v0.1\",\r\n            \"parameters\": {\"key3\": \"value3\"},\r\n            \"labels\": {\"l1\": \"v1\", \"l2\": \"v2\"}\r\n        }\r\n    ]\r\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "http://localhost:8080/groups",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "8080",
-              "path": ["groups"]
+              "path": [
+                "groups"
+              ]
             }
           },
           "response": []
@@ -303,9 +427,15 @@
             "url": {
               "raw": "http://localhost:8080/groups/group/v0.1",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "8080",
-              "path": ["groups", "group", "v0.1"]
+              "path": [
+                "groups",
+                "group",
+                "v0.1"
+              ]
             }
           },
           "response": []
@@ -318,9 +448,15 @@
             "url": {
               "raw": "http://localhost:8080/groups/prefix/",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "8080",
-              "path": ["groups", "prefix", ""]
+              "path": [
+                "groups",
+                "prefix",
+                ""
+              ]
             }
           },
           "response": []
@@ -333,9 +469,15 @@
             "url": {
               "raw": "http://localhost:8080/groups/prefix/group",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "8080",
-              "path": ["groups", "prefix", "group"]
+              "path": [
+                "groups",
+                "prefix",
+                "group"
+              ]
             }
           },
           "response": []
@@ -348,9 +490,15 @@
             "url": {
               "raw": "http://localhost:8080/groups/prefix/",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "8080",
-              "path": ["groups", "prefix", ""]
+              "path": [
+                "groups",
+                "prefix",
+                ""
+              ]
             }
           },
           "response": []
@@ -363,9 +511,15 @@
             "url": {
               "raw": "http://localhost:8080/groups/prefix/group",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "8080",
-              "path": ["groups", "prefix", "group"]
+              "path": [
+                "groups",
+                "prefix",
+                "group"
+              ]
             }
           },
           "response": []
@@ -383,9 +537,13 @@
             "url": {
               "raw": "http://localhost:8080/ping",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "8080",
-              "path": ["ping"]
+              "path": [
+                "ping"
+              ]
             }
           },
           "response": []
@@ -398,10 +556,27 @@
             "url": {
               "raw": "http://localhost:8080/slow",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "8080",
-              "path": ["slow"]
+              "path": [
+                "slow"
+              ]
             }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Metrike",
+      "item": [
+        {
+          "name": "metrike",
+          "request": {
+            "method": "GET",
+            "header": []
           },
           "response": []
         }

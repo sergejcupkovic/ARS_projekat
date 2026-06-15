@@ -70,45 +70,47 @@ func main() {
 	limiter := rate.NewLimiter(rate.Every(1*time.Second), 5)
 	router.Use(handlers.RateLimit(limiter))
 
-	router.HandleFunc("/configs/id/{id}", httpHandler.GetConfigByID).Methods("GET")
-	router.HandleFunc("/configs/prefix/{prefix:[^/]*}", httpHandler.DeleteConfigsByPrefix).Methods("DELETE")
-	router.HandleFunc("/configs/prefix/", httpHandler.DeleteConfigsByPrefix).Methods("DELETE")
-	router.HandleFunc("/configs/prefix/{prefix:[^/]*}", httpHandler.GetConfigsByPrefix).Methods("GET")
-	router.HandleFunc("/configs/prefix/", httpHandler.GetConfigsByPrefix).Methods("GET")
-	router.HandleFunc("/configs/{name}/versions", httpHandler.GetConfigVersions).Methods("GET")
-	router.HandleFunc("/configs/{name}/{version}", httpHandler.GetConfig).Methods("GET")
-	router.HandleFunc("/configs", httpHandler.CreateConfig).Methods("POST")
-	router.HandleFunc("/configs/{name}/{version}", httpHandler.DeleteConfig).Methods("DELETE")
-	router.HandleFunc("/configs", httpHandler.UpdateConfig).Methods("PUT")
-	router.HandleFunc("/groups/{name}/{version}/configs", httpHandler.GetConfigsByLabels).Methods("GET")
-	router.HandleFunc("/groups/{name}/{version}/configs", httpHandler.DeleteConfigsByLabels).Methods("DELETE")
+	router.HandleFunc("/configs/id/{id}", count(httpHandler.GetConfigByID)).Methods("GET")
+	router.HandleFunc("/configs/prefix/{prefix:[^/]*}", count(httpHandler.DeleteConfigsByPrefix)).Methods("DELETE")
+	router.HandleFunc("/configs/prefix/", count(httpHandler.DeleteConfigsByPrefix)).Methods("DELETE")
+	router.HandleFunc("/configs/prefix/{prefix:[^/]*}", count(httpHandler.GetConfigsByPrefix)).Methods("GET")
+	router.HandleFunc("/configs/prefix/", count(httpHandler.GetConfigsByPrefix)).Methods("GET")
+	router.HandleFunc("/configs/{name}/versions", count(httpHandler.GetConfigVersions)).Methods("GET")
+	router.HandleFunc("/configs/{name}/{version}", count(httpHandler.GetConfig)).Methods("GET")
+	router.HandleFunc("/configs", count(httpHandler.CreateConfig)).Methods("POST")
+	router.HandleFunc("/configs/{name}/{version}", count(httpHandler.DeleteConfig)).Methods("DELETE")
+	router.HandleFunc("/configs", count(httpHandler.UpdateConfig)).Methods("PUT")
+	router.HandleFunc("/groups/{name}/{version}/configs", count(httpHandler.GetConfigsByLabels)).Methods("GET")
+	router.HandleFunc("/groups/{name}/{version}/configs", count(httpHandler.DeleteConfigsByLabels)).Methods("DELETE")
 
-	router.HandleFunc("/groups/id/{id}", groupHandler.GetGroupByID).Methods("GET")
-	router.HandleFunc("/groups/prefix/{prefix:[^/]*}", groupHandler.DeleteGroupsByPrefix).Methods("DELETE")
-	router.HandleFunc("/groups/prefix/", groupHandler.DeleteGroupsByPrefix).Methods("DELETE")
-	router.HandleFunc("/groups/prefix/{prefix:[^/]*}", groupHandler.GetGroupsByPrefix).Methods("GET")
-	router.HandleFunc("/groups/prefix/", groupHandler.GetGroupsByPrefix).Methods("GET")
-	router.HandleFunc("/groups/{name}/versions", groupHandler.GetGroupVersions).Methods("GET")
-	router.HandleFunc("/groups/{name}/{version}", groupHandler.GetGroup).Methods("GET")
-	router.HandleFunc("/groups", groupHandler.CreateGroup).Methods("POST")
-	router.HandleFunc("/groups/{name}/{version}", groupHandler.DeleteGroup).Methods("DELETE")
-	router.HandleFunc("/groups", groupHandler.UpdateGroup).Methods("PUT")
+	router.HandleFunc("/groups/id/{id}", count(groupHandler.GetGroupByID)).Methods("GET")
+	router.HandleFunc("/groups/prefix/{prefix:[^/]*}", count(groupHandler.DeleteGroupsByPrefix)).Methods("DELETE")
+	router.HandleFunc("/groups/prefix/", count(groupHandler.DeleteGroupsByPrefix)).Methods("DELETE")
+	router.HandleFunc("/groups/prefix/{prefix:[^/]*}", count(groupHandler.GetGroupsByPrefix)).Methods("GET")
+	router.HandleFunc("/groups/prefix/", count(groupHandler.GetGroupsByPrefix)).Methods("GET")
+	router.HandleFunc("/groups/{name}/versions", count(groupHandler.GetGroupVersions)).Methods("GET")
+	router.HandleFunc("/groups/{name}/{version}", count(groupHandler.GetGroup)).Methods("GET")
+	router.HandleFunc("/groups", count(groupHandler.CreateGroup)).Methods("POST")
+	router.HandleFunc("/groups/{name}/{version}", count(groupHandler.DeleteGroup)).Methods("DELETE")
+	router.HandleFunc("/groups", count(groupHandler.UpdateGroup)).Methods("PUT")
 
 	router.HandleFunc("/swagger.yaml", func(w http.ResponseWriter, r *http.Request) { http.ServeFile(w, r, "./swagger.yaml") })
+
+	router.Path("/metrics").Handler(metricsHandler())
 
 	//SwaggerUI
 	optionsDevelopers := middleware.SwaggerUIOpts{SpecURL: "swagger.yaml"}
 	developerDocumentationHandler := middleware.SwaggerUI(optionsDevelopers, nil)
 	router.Handle("/docs", developerDocumentationHandler)
 
-	router.HandleFunc("/slow", func(w http.ResponseWriter, r *http.Request) {
+	router.HandleFunc("/slow", count(func(w http.ResponseWriter, r *http.Request) {
 		time.Sleep(10 * time.Second)
 		w.Write([]byte("done"))
-	}).Methods("GET")
-	router.HandleFunc("/ping", func(w http.ResponseWriter, r *http.Request) {
+	})).Methods("GET")
+	router.HandleFunc("/ping", count(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		w.Write([]byte("pong"))
-	}).Methods("GET")
+	})).Methods("GET")
 
 	addr := fmt.Sprintf("0.0.0.0:%s", port)
 	server := &http.Server{Addr: addr, Handler: router}
