@@ -120,6 +120,30 @@ definitions:
                 x-go-name: Version
         type: object
         x-go-package: projekat/model
+    IdempotencyLog:
+        properties:
+            created_at:
+                description: Timestamp when the idempotent request was processed
+                type: string
+                x-go-name: CreatedAt
+            idempotency_key:
+                description: The idempotency key from the request header (UUID)
+                type: string
+                x-go-name: IdempotencyKey
+            resource_id:
+                description: The ID of the created resource (Config or Group)
+                type: string
+                x-go-name: ResourceID
+            resource_type:
+                description: 'The type of resource: "config" or "group"'
+                type: string
+                x-go-name: ResourceType
+            response_json:
+                description: The full response JSON that was returned to the client
+                type: string
+                x-go-name: ResponseJSON
+        type: object
+        x-go-package: projekat/model
 host: localhost:8080
 info:
     description: REST API for managing configs and config groups backed by Consul KV.
@@ -130,6 +154,12 @@ paths:
         post:
             operationId: createConfig
             parameters:
+                - description: A unique identifier for the request. Used to ensure idempotent operations (UUID format).
+                  in: header
+                  name: Idempotency-Key
+                  required: true
+                  type: string
+                  x-go-name: IdempotencyKey
                 - in: body
                   name: Body
                   required: true
@@ -296,6 +326,12 @@ paths:
         post:
             operationId: createGroup
             parameters:
+                - description: A unique identifier for the request. Used to ensure idempotent operations (UUID format).
+                  in: header
+                  name: Idempotency-Key
+                  required: true
+                  type: string
+                  x-go-name: IdempotencyKey
                 - in: body
                   name: Body
                   required: true

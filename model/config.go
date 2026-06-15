@@ -56,6 +56,20 @@ type UpdateGroupRequest struct {
 	Configs   []Config `json:"configs"`
 }
 
+// swagger:model IdempotencyLog
+type IdempotencyLog struct {
+	// The idempotency key from the request header (UUID)
+	IdempotencyKey string `json:"idempotency_key"`
+	// The ID of the created resource (Config or Group)
+	ResourceID string `json:"resource_id"`
+	// The type of resource: "config" or "group"
+	ResourceType string `json:"resource_type"`
+	// The full response JSON that was returned to the client
+	ResponseJSON string `json:"response_json"`
+	// Timestamp when the idempotent request was processed
+	CreatedAt string `json:"created_at"`
+}
+
 type ConfigRepository interface {
 	CreateConfig(config Config) error
 	GetConfig(name, version string) (Config, error)
@@ -76,4 +90,8 @@ type ConfigRepository interface {
 	GetGroupVersions(name string) []string
 	GetGroupsByPrefix(prefix string) ([]ConfigGroup, error)
 	DeleteGroupsByPrefix(prefix string) error
+
+	// Idempotency methods
+	SaveIdempotencyLog(log IdempotencyLog) error
+	GetIdempotencyLog(key string) (IdempotencyLog, error)
 }

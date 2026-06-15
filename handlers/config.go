@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"projekat/model"
 	"projekat/services"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/gorilla/mux"
@@ -26,6 +27,42 @@ func NewConfigHandler(service services.ConfigService) *ConfigHandler {
 
 func NewGroupHandler(service services.ConfigService) *GroupHandler {
 	return &GroupHandler{service: service}
+}
+
+// Helper function to save idempotency log
+func (c *ConfigHandler) saveIdempotencyLog(idempotencyKey, resourceID, resourceType string, data interface{}) error {
+	responseJSON, err := json.Marshal(data)
+	if err != nil {
+		return err
+	}
+
+	log := model.IdempotencyLog{
+		IdempotencyKey: idempotencyKey,
+		ResourceID:     resourceID,
+		ResourceType:   resourceType,
+		ResponseJSON:   string(responseJSON),
+		CreatedAt:      time.Now().UTC().Format(time.RFC3339),
+	}
+
+	return c.service.SaveIdempotencyLog(log)
+}
+
+// Helper function to save idempotency log for groups
+func (g *GroupHandler) saveIdempotencyLog(idempotencyKey, resourceID, resourceType string, data interface{}) error {
+	responseJSON, err := json.Marshal(data)
+	if err != nil {
+		return err
+	}
+
+	log := model.IdempotencyLog{
+		IdempotencyKey: idempotencyKey,
+		ResourceID:     resourceID,
+		ResourceType:   resourceType,
+		ResponseJSON:   string(responseJSON),
+		CreatedAt:      time.Now().UTC().Format(time.RFC3339),
+	}
+
+	return g.service.SaveIdempotencyLog(log)
 }
 
 // swagger:route GET /configs/{name}/{version} configs getConfig
@@ -92,6 +129,28 @@ func (c *ConfigHandler) GetConfigsByPrefix(w http.ResponseWriter, r *http.Reques
 //	400: errorResponse
 //	409: errorResponse
 func (c *ConfigHandler) CreateConfig(w http.ResponseWriter, r *http.Request) {
+	
+	idempotencyKey := r.Header.Get("Idempotency-Key")
+	if idempotencyKey == "" {
+		http.Error(w, "Idempotency-Key header is required", http.StatusBadRequest)
+		return
+	}
+
+	
+	existingLog, err := c.service.GetIdempotencyLog(idempotencyKey)
+	if err == nil {
+		// Log exists - return the cached response
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusCreated)
+		w.Write([]byte(existingLog.ResponseJSON))
+		return
+	}
+	
+	if err.Error() != "idempotency key "+idempotencyKey+" not found" {
+		http.Error(w, "Failed to check idempotency: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+
 	var req model.CreateConfigRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
@@ -109,6 +168,11 @@ func (c *ConfigHandler) CreateConfig(w http.ResponseWriter, r *http.Request) {
 	if err := c.service.CreateConfig(config); err != nil {
 		http.Error(w, err.Error(), http.StatusConflict)
 		return
+	}
+
+
+	if err := c.saveIdempotencyLog(idempotencyKey, config.ID, "config", config); err != nil {
+
 	}
 
 	w.Header().Set("Content-Type", "application/json")
@@ -283,6 +347,28 @@ func (h *GroupHandler) GetGroupByID(w http.ResponseWriter, r *http.Request) {
 //	400: errorResponse
 //	409: errorResponse
 func (h *GroupHandler) CreateGroup(w http.ResponseWriter, r *http.Request) {
+	
+	idempotencyKey := r.Header.Get("Idempotency-Key")
+	if idempotencyKey == "" {
+		http.Error(w, "Idempotency-Key header is required", http.StatusBadRequest)
+		return
+	}
+
+	
+	existingLog, err := h.service.GetIdempotencyLog(idempotencyKey)
+	if err == nil {
+		// Log exists - return the cached response
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusCreated)
+		w.Write([]byte(existingLog.ResponseJSON))
+		return
+	}
+	
+	if err.Error() != "idempotency key "+idempotencyKey+" not found" {
+		http.Error(w, "Failed to check idempotency: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+
 	var req model.CreateGroupRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
@@ -302,6 +388,11 @@ func (h *GroupHandler) CreateGroup(w http.ResponseWriter, r *http.Request) {
 	if err := h.service.CreateGroup(group); err != nil {
 		http.Error(w, err.Error(), http.StatusConflict)
 		return
+	}
+
+	
+	if err := h.saveIdempotencyLog(idempotencyKey, group.ID, "group", group); err != nil {
+		
 	}
 
 	w.Header().Set("Content-Type", "application/json")
