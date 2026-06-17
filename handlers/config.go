@@ -129,14 +129,13 @@ func (c *ConfigHandler) GetConfigsByPrefix(w http.ResponseWriter, r *http.Reques
 //	400: errorResponse
 //	409: errorResponse
 func (c *ConfigHandler) CreateConfig(w http.ResponseWriter, r *http.Request) {
-	
-	idempotencyKey := r.Header.Get("Idempotency-Key")
+
+	idempotencyKey := r.Header.Get("idempotency_key")
 	if idempotencyKey == "" {
 		http.Error(w, "Idempotency-Key header is required", http.StatusBadRequest)
 		return
 	}
 
-	
 	existingLog, err := c.service.GetIdempotencyLog(idempotencyKey)
 	if err == nil {
 		// Log exists - return the cached response
@@ -145,7 +144,7 @@ func (c *ConfigHandler) CreateConfig(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte(existingLog.ResponseJSON))
 		return
 	}
-	
+
 	if err.Error() != "idempotency key "+idempotencyKey+" not found" {
 		http.Error(w, "Failed to check idempotency: "+err.Error(), http.StatusInternalServerError)
 		return
@@ -169,7 +168,6 @@ func (c *ConfigHandler) CreateConfig(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusConflict)
 		return
 	}
-
 
 	if err := c.saveIdempotencyLog(idempotencyKey, config.ID, "config", config); err != nil {
 
@@ -347,14 +345,13 @@ func (h *GroupHandler) GetGroupByID(w http.ResponseWriter, r *http.Request) {
 //	400: errorResponse
 //	409: errorResponse
 func (h *GroupHandler) CreateGroup(w http.ResponseWriter, r *http.Request) {
-	
-	idempotencyKey := r.Header.Get("Idempotency-Key")
+
+	idempotencyKey := r.Header.Get("idempotency_key")
 	if idempotencyKey == "" {
 		http.Error(w, "Idempotency-Key header is required", http.StatusBadRequest)
 		return
 	}
 
-	
 	existingLog, err := h.service.GetIdempotencyLog(idempotencyKey)
 	if err == nil {
 		// Log exists - return the cached response
@@ -363,7 +360,7 @@ func (h *GroupHandler) CreateGroup(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte(existingLog.ResponseJSON))
 		return
 	}
-	
+
 	if err.Error() != "idempotency key "+idempotencyKey+" not found" {
 		http.Error(w, "Failed to check idempotency: "+err.Error(), http.StatusInternalServerError)
 		return
@@ -390,9 +387,8 @@ func (h *GroupHandler) CreateGroup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	
 	if err := h.saveIdempotencyLog(idempotencyKey, group.ID, "group", group); err != nil {
-		
+
 	}
 
 	w.Header().Set("Content-Type", "application/json")

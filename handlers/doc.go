@@ -64,6 +64,9 @@ type configIDParam struct {
 
 // swagger:parameters createConfig
 type createConfigParams struct {
+	// in:header
+	// required: true
+	IdempotencyKey string `json:"idempotency_key"`
 	// in: body
 	// required: true
 	Body model.CreateConfigRequest
@@ -125,6 +128,9 @@ type groupIDParam struct {
 
 // swagger:parameters createGroup
 type createGroupParams struct {
+	// in:header
+	// required: true
+	IdempotencyKey string `json:"idempotency_key"`
 	// in: body
 	// required: true
 	Body model.CreateGroupRequest
