@@ -90,3 +90,12 @@ func (s ConfigService) DeleteConfigsByPrefix(prefix string) error {
 func (s ConfigService) DeleteGroupsByPrefix(prefix string) error {
 	return s.repo.DeleteGroupsByPrefix(prefix)
 }
+
+// Idempotency methods
+func (s ConfigService) SaveIdempotencyLog(log model.IdempotencyLog) error {
+	return s.repo.SaveIdempotencyLog(log)
+}
+
+func (s ConfigService) GetIdempotencyLog(key string) (model.IdempotencyLog, error) {
+	return s.repo.GetIdempotencyLog(key)
+}

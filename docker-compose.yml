@@ -42,3 +42,17 @@ services:
       # NoSQL
       # <path_to_where_to_store_data_on_host_machine>:<database_specific_data_location>
       - ./consul_store:/consul/data
+
+  # Monitoring: Prometheus
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: "prometheus"
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    depends_on:
+      - server
