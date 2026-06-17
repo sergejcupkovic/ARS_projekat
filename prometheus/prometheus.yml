@@ -1,0 +1,7 @@
+scrape_configs:
+- job_name: config-server
+  scrape_interval: 3s
+  static_configs:
+  - targets:
+    - server:8080
+  metrics_path: '/metrics'

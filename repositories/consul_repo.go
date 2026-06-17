@@ -445,3 +445,49 @@ func (r *ConfigConsulRepository) DeleteGroupsByPrefix(prefix string) error {
 	_, err := r.kv.DeleteTree(groupPrefix+prefix, nil)
 	return err
 }
+
+// Idempotency Log Methods
+
+const idempotencyPrefix = "idempotency/"
+
+func idempotencyKey(key string) string {
+	return idempotencyPrefix + key
+}
+
+func (r *ConfigConsulRepository) SaveIdempotencyLog(log model.IdempotencyLog) error {
+	data, err := json.Marshal(log)
+	if err != nil {
+		return fmt.Errorf("failed to marshal idempotency log: %w", err)
+	}
+
+	pair := &api.KVPair{
+		Key:   idempotencyKey(log.IdempotencyKey),
+		Value: data,
+	}
+
+	_, err = r.kv.Put(pair, nil)
+	if err != nil {
+		return fmt.Errorf("failed to save idempotency log: %w", err)
+	}
+
+	return nil
+}
+
+func (r *ConfigConsulRepository) GetIdempotencyLog(key string) (model.IdempotencyLog, error) {
+	pair, _, err := r.kv.Get(idempotencyKey(key), nil)
+	if err != nil {
+		return model.IdempotencyLog{}, fmt.Errorf("failed to get idempotency log: %w", err)
+	}
+
+	if pair == nil {
+		return model.IdempotencyLog{}, fmt.Errorf("idempotency key %s not found", key)
+	}
+
+	var log model.IdempotencyLog
+	err = json.Unmarshal(pair.Value, &log)
+	if err != nil {
+		return model.IdempotencyLog{}, fmt.Errorf("failed to unmarshal idempotency log: %w", err)
+	}
+
+	return log, nil
+}
